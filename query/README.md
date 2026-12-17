@@ -1,7 +1,4 @@
-# Truy vấn
+# Truy vấn SQL
 
-Bảng external trên Parquet ở HDFS, dùng chung metastore:
-
-- `hive/`: DDL tạo bảng external, truy vấn lịch sử bằng SQL.
-- `impala/`: truy vấn tương tác nhanh, nguồn dữ liệu cho Tableau.
-- `spark-sql/`: truy vấn chuẩn bị dữ liệu cho phân tích.
+- `hive/`: DDL bảng external trên các vùng Parquet ở HDFS (clean, features, views), đăng ký vào Hive Metastore.
+- `presto/`: cấu hình catalog (connector `hive` và `cassandra`) và các truy vấn mẫu cho dashboard, thực nghiệm E7.

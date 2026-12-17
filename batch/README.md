@@ -1,21 +1,16 @@
 # Batch layer
 
-Chạy trên master dataset ở HDFS, tạo batch view.
+Chạy hằng ngày trên master dataset ở HDFS. Chi tiết: mục 7.1 của [đề xuất bản 2](../docs/de-xuat/de-xuat-v2.md).
 
-| Thư mục | Ngôn ngữ | Việc làm |
-|---|---|---|
-| `mapreduce/` | Java | Đếm từ, n-gram, document frequency theo ngày × chuyên mục × báo |
-| `spark/` | PySpark | Làm sạch, khử trùng lặp, tách từ, TF-IDF, xu hướng, burst (z-score, Kleinberg), ghi batch view |
+| Bước | Thư mục / job | Đầu vào → đầu ra | Việc làm |
+|---|---|---|---|
+| 1 | `spark/01_compact.py` | landing → archive | Gộp file nhỏ của ngày đã đóng thành file ≥ 128 MB |
+| 2 | `spark/02_clean.py` | archive → clean | Bản mới nhất mỗi `article_id`, bỏ HTML, lọc `parse_ok`, chuẩn hóa chuyên mục, Parquet theo `published_date=` |
+| 3 | `spark/03_dedup.py` | clean → clean | `MinHashLSH`: gắn `dup_group` cho bài trùng giữa các báo (Jaccard ≥ 0,8, cửa sổ 48 giờ) |
+| 4 | `spark/04_tokenize.py` | clean → features | Tách từ tiếng Việt, stopword, n-gram |
+| 5 | `mapreduce/tfidf/` và `spark/05_tfidf.py` | features → features | TF-IDF bằng chuỗi job MapReduce và bằng Spark ML (`HashingTF` + `IDF`), để so sánh (E6) |
+| 6 | `spark/06_term_hourly.py` | features → views | Số bài, số báo theo từ khóa × giờ × báo |
+| 7 | `spark/07_burst.py` | views → views | z-score so với baseline 14 ngày cùng khung giờ |
+| 8 | `spark/08_export_cassandra.py` | views → Cassandra | Ghi batch view, cập nhật `batch_watermark` |
 
-Thứ tự job Spark dự kiến:
-
-| Job | Đầu vào → đầu ra | Việc làm |
-|---|---|---|
-| `spark/01_clean.py` | landing → clean | Lấy phiên bản mới nhất mỗi `article_id`, bỏ `html`, lọc `parse_ok`, chuẩn hóa chuyên mục, ghi Parquet phân vùng theo ngày đăng |
-| `spark/02_dedup.py` | clean → clean | Khử trùng lặp giữa các báo bằng MinHash LSH |
-| `spark/03_features.py` | clean → features | Tách từ tiếng Việt, stopword, n-gram, TF-IDF |
-| `spark/04_trends.py` | features → views | Chuỗi thời gian từ khóa/chuyên mục theo ngày và giờ, trung bình trượt 7 ngày |
-| `spark/05_burst.py` | views → views | Burst z-score so với baseline 14 ngày; Kleinberg để xác định đầu/cuối đợt bùng phát |
-| `spark/06_export_es.py` | views → Elasticsearch | Ghi batch view sang serving layer |
-
-Topic modeling (LDA) **không ưu tiên** theo góp ý của giảng viên (xem `docs/de-xuat/gop-y-giang-vien.md`).
+Không làm topic modeling, phân cụm, sentiment (góp ý của giảng viên).

@@ -4,38 +4,37 @@ Bài tập lớn môn **Lưu trữ và xử lý dữ liệu lớn** (2026.1).
 
 Hệ thống thu thập liên tục bài viết từ các báo điện tử Việt Nam, lưu trữ và xử lý theo **kiến trúc Lambda** để:
 
-- **Xu hướng (trends):** từ khóa, chủ đề, thực thể (người, tổ chức, địa danh) được nhắc nhiều theo ngày/tuần, theo báo, theo chuyên mục.
-- **Sự kiện bất thường (anomalies):** phát hiện các đợt tăng đột biến lượng bài về một chủ đề/thực thể so với mức nền, bài bị gỡ hoặc bị sửa nhiều lần, một báo đăng dồn dập bất thường.
+- **Xu hướng:** từ khóa, chuyên mục nào tăng hay giảm theo ngày, tuần, theo từng báo.
+- **Sự kiện bất thường:** từ khóa đột ngột xuất hiện nhiều hơn hẳn mức bình thường trên nhiều báo cùng lúc (z-score), và báo nào đưa tin đầu tiên.
 
-## Kiến trúc
+## Trọng tâm
 
-Kiến trúc Lambda theo sơ đồ môn học; chi tiết ở [docs/kien-truc.md](docs/kien-truc.md).
+Theo góp ý của giảng viên: tập trung **phân tích dữ liệu đầu vào, xử lý và tổ chức lưu trữ**; phần phân tích chỉ
+dùng TF-IDF + thống kê (z-score), không nặng học máy.
 
-![Kiến trúc Lambda](docs/de-xuat/kien-truc-lambda.png)
-
-Theo góp ý của giảng viên, trọng tâm là **tổ chức lưu trữ và xử lý**; phân tích chỉ dùng một phương pháp
-(TF-IDF), không ưu tiên topic modeling. Xem [docs/de-xuat/gop-y-giang-vien.md](docs/de-xuat/gop-y-giang-vien.md).
+- Đề xuất hiện hành: [docs/de-xuat/de-xuat-v2.md](docs/de-xuat/de-xuat-v2.md)
+- Góp ý của giảng viên và cách xử lý: [docs/de-xuat/gop-y-giang-vien.md](docs/de-xuat/gop-y-giang-vien.md)
+- Mỗi chương bài giảng ứng với phần nào: [docs/doi-chieu-bai-giang.md](docs/doi-chieu-bai-giang.md)
+- Kiến trúc: [docs/kien-truc.md](docs/kien-truc.md)
 
 ## Cấu trúc thư mục
 
 | Thư mục | Nội dung |
 |---|---|
-| [docs/](docs/) | Đề xuất, góp ý của giảng viên, kiến trúc, báo cáo, slide |
+| [docs/](docs/) | Đề xuất, góp ý, đối chiếu bài giảng, kiến trúc, báo cáo, slide |
 | [ingestion/news-crawler/](ingestion/news-crawler/) | Crawler báo điện tử (git submodule từ [VietCH57/news-crawler](https://github.com/VietCH57/news-crawler)) |
-| [ingestion/kafka_producer/](ingestion/kafka_producer/) | `KafkaSink` đẩy bản tin vào Kafka; phát lại dữ liệu lịch sử |
-| [ingestion/flume/](ingestion/flume/) | Agent Flume: Kafka → HDFS |
-| [infra/](infra/) | Docker Compose cho cụm 3 node: Hadoop, Kafka, Spark, Hive, Impala, Elasticsearch, Kibana |
-| [common/](common/) | Code dùng chung: schema bản tin, tách từ tiếng Việt, stopwords |
-| [batch/](batch/) | Batch layer: job MapReduce (Java) và Spark trên HDFS |
-| [streaming/](streaming/) | Speed layer: Spark Structured Streaming |
-| [serving/](serving/) | Serving layer: mapping và index Elasticsearch |
-| [query/](query/) | Hive, Impala, Spark SQL |
-| [analysis/](analysis/) | Matlab, Radoop |
-| [dashboard/](dashboard/) | Kibana (thời gian thực), Tableau (lịch sử) |
-| [alerting/](alerting/) | Cảnh báo bùng phát qua bot Telegram, vòng phản hồi |
-| [notebooks/](notebooks/) | Khám phá dữ liệu (EDA), thử thuật toán |
-| [scripts/](scripts/) | Script tiện ích: khởi động cụm, nạp dữ liệu, chạy job |
-| [tests/](tests/) | Kiểm thử |
+| [ingestion/kafka_producer/](ingestion/kafka_producer/) | `KafkaSink` đẩy bản ghi vào Kafka; phát lại dữ liệu lịch sử |
+| [infra/](infra/) | Docker Compose cho cụm 3 node: HDFS/YARN, Kafka, Spark, Hive Metastore, Presto, Cassandra |
+| [profiling/](profiling/) | Phân tích dữ liệu đầu vào (volume, velocity, variety, chất lượng, trùng lặp) |
+| [common/](common/) | Code dùng chung: schema bản ghi, tách từ tiếng Việt, stopwords |
+| [batch/](batch/) | Batch layer: compaction, làm sạch, khử trùng lặp, TF-IDF (MapReduce + Spark), xu hướng, burst |
+| [streaming/](streaming/) | Archiver Kafka → HDFS và speed layer (Spark Structured Streaming) |
+| [serving/](serving/) | Serving layer: schema Cassandra |
+| [query/](query/) | Bảng Hive external, Presto |
+| [dashboard/](dashboard/) | Superset / Tableau qua Presto |
+| [experiments/](experiments/) | Thực nghiệm lưu trữ và xử lý E1–E8 |
+| [alerting/](alerting/) | Cảnh báo bùng phát (tùy chọn) |
+| [notebooks/](notebooks/), [scripts/](scripts/), [tests/](tests/) | EDA, script tiện ích, kiểm thử |
 | [data/](data/) | Dữ liệu cục bộ (không đưa lên GitHub, trừ `data/sample/` nhỏ) |
 
 ## Bắt đầu
@@ -48,14 +47,14 @@ git submodule update --init --recursive
 
 Cách chạy crawler: xem [ingestion/news-crawler/README.md](ingestion/news-crawler/README.md).
 
-## Kế hoạch (theo đề xuất, mục 8.2)
+## Kế hoạch (đề xuất bản 2, mục 11.2)
 
-- [ ] Sửa đề xuất theo góp ý của giảng viên; hỏi lại cô ý comment `?` ở mục 1
-- [ ] Tuần 1–2: crawler chạy ổn định, dựng cụm Hadoop + Kafka, `KafkaSink`, Flume ghi xuống HDFS
-- [ ] Tuần 3–4: crawl ngược, tiền xử lý, job MapReduce, bảng Hive/Impala, batch view đầu tiên
-- [ ] Tuần 5–6: Spark Streaming, khử trùng lặp, burst detection, Elasticsearch
-- [ ] Tuần 7–8: phân cụm sự kiện, Matlab, Radoop, đánh giá
-- [ ] Tuần 9–10: Kibana, Tableau, bot Telegram, kiểm thử, báo cáo, demo
+- [ ] Gửi đề xuất bản 2 cho giảng viên; hỏi lại ý comment `?` ở mục 1
+- [ ] Tuần 1–2: dựng cụm; crawler ghi vào Kafka; archiver Kafka → HDFS; phân tích dữ liệu đầu vào lần 1
+- [ ] Tuần 3–4: nạp dữ liệu crawl ngược; compaction, làm sạch, phân vùng; Hive Metastore + Presto; E1, E2, E3
+- [ ] Tuần 5–6: tách từ, TF-IDF bằng MapReduce và Spark; `term_hourly`; Cassandra; E5, E6
+- [ ] Tuần 7–8: speed layer, burst z-score, `alerts`; hợp nhất view; E4, E7, E8
+- [ ] Tuần 9–10: dashboard, đánh giá bùng phát, báo cáo, demo
 
 ## Nguồn dữ liệu và nguyên tắc
 

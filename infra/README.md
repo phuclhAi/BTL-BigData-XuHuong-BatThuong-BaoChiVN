@@ -1,11 +1,11 @@
 # Hạ tầng
 
-Cụm 3 node chạy bằng Docker Compose (theo đề xuất, mục 8.1):
+Cụm 3 node chạy bằng Docker Compose (mục 11.1 của đề xuất bản 2):
 
 | Node | Dịch vụ |
 |---|---|
-| node 1 | NameNode, ResourceManager, Kafka, Flume |
-| node 2 | DataNode, Spark, Hive, Impala |
-| node 3 | DataNode, Elasticsearch, Kibana |
+| node 1 | NameNode, Kafka broker, Spark master, Hive Metastore, Presto coordinator |
+| node 2 | DataNode, Kafka broker, Spark worker, Cassandra |
+| node 3 | DataNode, Kafka broker, Spark worker, Cassandra, Superset |
 
-Mỗi node một file compose hoặc dùng chung một file với profile. Cấu hình riêng đặt trong thư mục con (`hadoop/`, `spark/`, `kafka/`, ...).
+Cấu hình riêng đặt trong thư mục con (`hadoop/`, `kafka/`, `spark/`, `cassandra/`, `presto/`).

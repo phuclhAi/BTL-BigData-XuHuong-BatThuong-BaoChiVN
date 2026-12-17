@@ -1,4 +1,4 @@
-# Cảnh báo và vòng phản hồi
+# Cảnh báo (tùy chọn)
 
-Đọc topic Kafka `alerts`, gửi cảnh báo bùng phát qua bot Telegram. Người dùng xác nhận đúng/sai,
-kết quả được ghi lại để chỉnh ngưỡng z-score và danh sách stopword.
+Consumer group `alert-bot` đọc topic `alerts` và gửi cảnh báo bùng phát (ví dụ qua bot Telegram).
+Ưu tiên thấp: chỉ làm khi các phần lưu trữ và xử lý đã xong.

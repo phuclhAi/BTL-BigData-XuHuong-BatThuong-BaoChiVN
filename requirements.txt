@@ -3,8 +3,11 @@ pyspark>=3.5
 kafka-python>=2.0
 # NLP tiếng Việt (chốt một thư viện sau)
 underthesea>=6.8
+pyvi>=0.1.1
 # Phân tích, thử nghiệm
 pandas>=2.2
 pyarrow>=15
 jupyter
 pytest>=8.0
+# Serving layer
+cassandra-driver>=3.29

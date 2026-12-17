@@ -1,8 +1,9 @@
 # Tài liệu
 
-| Thư mục / file | Nội dung |
+| File / thư mục | Nội dung |
 |---|---|
-| `de-xuat/` | Bản đề xuất đề tài và các góp ý (comment) của giảng viên, kèm cách nhóm xử lý từng góp ý |
-| `kien-truc.md` | Thiết kế kiến trúc Lambda, lý do chọn công nghệ, luồng dữ liệu |
-| `bao-cao/` | Báo cáo cuối kỳ |
-| `slides/` | Slide thuyết trình |
+| [de-xuat/de-xuat-v2.md](de-xuat/de-xuat-v2.md) | **Đề xuất bản 2**, đã sửa theo góp ý của giảng viên |
+| [de-xuat/](de-xuat/) | Bản 1 (docx có comment), góp ý của giảng viên |
+| [doi-chieu-bai-giang.md](doi-chieu-bai-giang.md) | Mỗi chương bài giảng ứng với phần nào của project và thực nghiệm nào |
+| [kien-truc.md](kien-truc.md) | Tóm tắt kiến trúc và vùng dữ liệu |
+| `bao-cao/`, `slides/` | Báo cáo cuối kỳ, slide |
