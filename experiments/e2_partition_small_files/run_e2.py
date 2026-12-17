@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(HERE, "..", ".."))
 from bench import append_csv, print_table, scan_metrics, timed  # noqa: E402
 from common.hdfs import Hdfs  # noqa: E402
+from common.master import master_paths, read_files  # noqa: E402
 from common.schema import ARTICLE_SCHEMA  # noqa: E402
 
 VN = timezone(timedelta(hours=7))
@@ -70,9 +71,9 @@ def part_a1(fs, hdfs, run_at) -> list[dict]:
 
 def part_a2(spark, fs, hdfs, out, repeat, run_at) -> list[dict]:
     rows = []
-    # chỉ archive: ảnh chụp cố định trong lúc Flume vẫn ghi landing
-    src_paths = [p for p, _ in fs.glob(f"{hdfs}/news/archive/articles/dt=*/*")]
-    lines = spark.read.text(src_paths)
+    # chỉ archive: ảnh chụp cố định trong lúc Flume vẫn ghi landing; đưa về dòng JSON như Flume ghi
+    src = read_files(spark, master_paths(fs, hdfs, include_landing=False), with_html=True)
+    lines = src.select(F.to_json(F.struct(*src.columns)).alias("value"))
     n = lines.count()
     for k in (1, 4, 16, 64, 256, 1024):
         path = f"{hdfs}{out}/A2/k={k}"

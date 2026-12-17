@@ -1,7 +1,7 @@
 """Bước 2 batch layer: archive (+ landing đã đóng) -> clean, Parquet (đề xuất bản 2, mục 6.2, 7.1).
 
 Tính lại TOÀN BỘ vùng clean từ master dataset mỗi lần chạy (batch recompute của kiến trúc Lambda):
-  1. Đọc JSON với schema cố định, KHÔNG đọc trường html (~98% dung lượng, không cần cho phân tích).
+  1. Đọc archive (Parquet) + landing (JSON) với schema cố định, KHÔNG đọc html (~98% dung lượng).
   2. Bỏ bản ghi trùng do giao nhận at-least-once: cùng (article_id, version_no).
   3. Mỗi bài giữ phiên bản mới nhất còn trích xuất được; ghi lại số phiên bản và cờ bị gỡ.
   4. Chuẩn hóa Unicode NFC cho title / sapo / content; ánh xạ chuyên mục về 12 nhóm.
@@ -23,17 +23,16 @@ from datetime import datetime, timedelta, timezone
 
 from pyspark.sql import SparkSession, Window
 from pyspark.sql import functions as F
-from pyspark.sql.types import StringType, StructType
+from pyspark.sql.types import StringType
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 sys.path.insert(0, ROOT)
 from common.categories import map_category  # noqa: E402
 from common.hdfs import Hdfs  # noqa: E402
-from common.schema import ARTICLE_SCHEMA  # noqa: E402
+from common.master import master_paths, read_files  # noqa: E402
 from common.text import normalize_text  # noqa: E402
 
 VN = timezone(timedelta(hours=7))
-SCHEMA_NO_HTML = StructType([f for f in ARTICLE_SCHEMA.fields if f.name != "html"])
 
 
 def main() -> None:
@@ -56,11 +55,11 @@ def main() -> None:
     fs = Hdfs(spark, args.hdfs)
     t0 = time.time()
 
-    paths = [p for p, _ in fs.glob(f"{args.hdfs}{args.archive}/dt=*/*")]
-    paths += [p for p, _ in fs.glob(f"{args.hdfs}{args.landing}/dt=*/hour=*/*")]   # file đã đóng, chưa gộp
-    if not paths:
+    # archive (Parquet zstd, hoặc JSON cũ chưa gộp lại) + landing đã đóng chưa gộp (JSON gzip)
+    paths = master_paths(fs, args.hdfs, args.archive, args.landing)
+    raw = read_files(spark, paths, with_html=False)
+    if raw is None:
         sys.exit("Không có dữ liệu trong archive / landing.")
-    raw = spark.read.schema(SCHEMA_NO_HTML).json(paths)
 
     df = (raw.withColumn("published_ts", F.to_timestamp("published_at"))
              .withColumn("crawled_ts", F.to_timestamp("crawled_at"))

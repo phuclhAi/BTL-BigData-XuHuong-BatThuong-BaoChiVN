@@ -24,6 +24,8 @@ docker compose -f infra/docker-compose.yml down             # dừng (dữ liệ
 | NameNode Web UI | http://localhost:9870 |
 | Spark master UI | http://localhost:8085 |
 | Kafka (từ máy host) | localhost:9092 |
+| Presto Web UI / JDBC | http://localhost:8090 |
+| Hive Metastore (thrift) | localhost:9083 |
 
 Ghi chú cấu hình:
 
@@ -36,6 +38,14 @@ Ghi chú cấu hình:
 - Flume bị tắt đột ngột (crash, `docker kill`) để lại file đang ghi dở `_part-flume.*.tmp` không bao giờ được đóng.
   Chạy `bash scripts/recover_flume_orphans.sh` (thu hồi lease HDFS rồi đổi tên) trước các job batch. Dừng Flume
   đúng cách bằng `docker compose stop flume` để nó tự đóng file.
+
+- Hive Metastore (`hive/`): `apache/hive:3.1.3`, chỉ chạy dịch vụ metastore; CSDL Derby nhúng trên volume
+  `hive-metastore`. `start-metastore.sh` chỉ khởi tạo schema lần đầu, vì entrypoint gốc khởi tạo lại mỗi lần
+  khởi động và lỗi từ lần thứ hai.
+- Presto (`presto/`): `prestodb/presto:0.289`, 1 nút, heap 1 GB.
+  - Catalog `hive` đọc Parquet theo tên cột.
+  - Timestamp INT96 của Spark lưu theo UTC; container đặt `TZ=Asia/Ho_Chi_Minh` để hiển thị theo giờ Việt Nam.
+  - Chạy truy vấn bằng `bash scripts/presto.sh --execute "..."`.
 
 ## Cấu hình Spark
 

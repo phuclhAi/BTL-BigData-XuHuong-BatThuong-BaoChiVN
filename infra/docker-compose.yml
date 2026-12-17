@@ -120,7 +120,44 @@ services:
       - ../:/opt/project
       - ./spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
 
+  # ---------- Hive Metastore: metadata bảng cho Presto / Impala / Spark ----------
+  hive-metastore:
+    image: apache/hive:3.1.3
+    hostname: hive-metastore
+    user: root          # volume mới thuộc root; user "hive" của image không ghi được CSDL Derby
+    restart: unless-stopped
+    depends_on: [namenode]
+    entrypoint: ["/bin/bash", "/opt/start-metastore.sh"]
+    environment:
+      SERVICE_NAME: metastore
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "9083:9083"
+    volumes:
+      - ./hive/conf/hive-site.xml:/opt/hive/conf/hive-site.xml:ro
+      - ./hive/conf/core-site.xml:/opt/hive/conf/core-site.xml:ro
+      - ./hive/start-metastore.sh:/opt/start-metastore.sh:ro
+      - hive-metastore:/opt/hive/data
+
+  # ---------- Presto: SQL phân tán trên bảng Hive (và Cassandra, Elasticsearch về sau) ----------
+  presto:
+    image: prestodb/presto:0.289
+    hostname: presto
+    restart: unless-stopped
+    depends_on: [hive-metastore]
+    environment:
+      TZ: Asia/Ho_Chi_Minh   # presto-cli gửi múi giờ phiên theo TZ của máy client
+    ports:
+      - "8090:8080"     # Web UI + JDBC (8080 trên host đã bị chiếm)
+    volumes:
+      - ./presto/config.properties:/opt/presto-server/etc/config.properties:ro
+      - ./presto/jvm.config:/opt/presto-server/etc/jvm.config:ro
+      - ./presto/catalog/hive.properties:/opt/presto-server/etc/catalog/hive.properties:ro
+      - ./hive/conf/core-site.xml:/opt/presto-server/etc/hadoop/core-site.xml:ro
+      - ../query:/opt/query:ro
+
 volumes:
   namenode:
   kafka:
   flume:
+  hive-metastore:

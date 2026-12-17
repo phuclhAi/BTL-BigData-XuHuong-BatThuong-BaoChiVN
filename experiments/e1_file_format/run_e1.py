@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(HERE, "..", ".."))
 from bench import append_csv, print_table, timed  # noqa: E402
 from common.hdfs import Hdfs  # noqa: E402
-from common.schema import ARTICLE_SCHEMA  # noqa: E402
+from common.master import master_paths, read_files  # noqa: E402
 
 VN = timezone(timedelta(hours=7))
 FORMATS = [  # (format, codec)
@@ -45,9 +45,10 @@ FORMATS = [  # (format, codec)
 def load(spark, fs: Hdfs, hdfs: str, dataset: str):
     if dataset == "clean":
         return spark.read.parquet(f"{hdfs}/news/clean/articles"), "published_ts"
-    # chỉ archive: ảnh chụp cố định (landing vẫn đang được Flume ghi thêm trong lúc đo)
-    paths = [p for p, _ in fs.glob(f"{hdfs}/news/archive/articles/dt=*/*")]
-    df = spark.read.schema(ARTICLE_SCHEMA).json(paths).withColumn("published_ts", F.to_timestamp("published_at"))
+    # chỉ archive: ảnh chụp cố định (landing vẫn đang được Flume ghi thêm trong lúc đo).
+    # Archive có thể là JSON gzip (lúc chạy E1 lần đầu) hoặc Parquet zstd (sau khi áp dụng kết quả E1).
+    paths = master_paths(fs, hdfs, include_landing=False)
+    df = read_files(spark, paths, with_html=True).withColumn("published_ts", F.to_timestamp("published_at"))
     return df.drop("published_at"), "published_ts"
 
 

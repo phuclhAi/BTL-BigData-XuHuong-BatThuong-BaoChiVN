@@ -174,7 +174,7 @@ truy cập dữ liệu (mục 8), và được kiểm chứng bằng thực nghi
 | Vùng | Đường dẫn | Định dạng | Phân vùng | Nội dung |
 |---|---|---|---|---|
 | landing | `/news/landing/articles/` | JSON Lines gzip | `dt=`/`hour=` theo **giờ thu thập** | Bản ghi thô, có HTML, mọi phiên bản, chỉ ghi thêm |
-| archive | `/news/archive/articles/` | JSON Lines gzip, đã gộp | `dt=` | Landing của các ngày đã đóng, gộp thành file lớn |
+| archive | `/news/archive/articles/` | Parquet zstd, đã gộp (theo E1) | `dt=` | Landing của các ngày đã đóng, gộp thành file ~128 MB; đủ mọi trường kể cả HTML |
 | clean | `/news/clean/articles/` | Parquet (Snappy) | `published_month=`, trong file sắp theo `published_ts` (theo E2) | Bản mới nhất mỗi bài, bỏ HTML, chuẩn hóa chuyên mục, đánh dấu trùng |
 | features | `/news/features/` | Parquet | `published_month=` | Token, TF-IDF, chữ ký MinHash |
 | views | `/news/views/` | Parquet | theo ngày | `term_hourly`, `term_df`, `bursts` |
@@ -254,7 +254,7 @@ kết nối qua JDBC/ODBC.
 
 | Bước | Công cụ | Đầu vào → đầu ra | Việc làm |
 |---|---|---|---|
-| 1. Compaction | Spark | landing → archive | Gộp file nhỏ của các ngày đã đóng |
+| 1. Compaction | Spark | landing → archive | Gộp file nhỏ của các ngày đã đóng, đổi JSON gzip → Parquet zstd |
 | 2. Làm sạch | Spark DataFrame | archive → clean | Lấy phiên bản mới nhất mỗi `article_id`, loại `parse_ok = false`, chuẩn hóa chuyên mục và Unicode |
 | 3. Khử trùng lặp giữa các báo | Spark ML `MinHashLSH` | clean → clean | Gắn `dup_group` cho các bài có Jaccard ≥ 0,8 trong cửa sổ 48 giờ |
 | 4. Tách từ | Spark (UDF underthesea / pyvi) | clean → features | Token, loại stopword, n-gram |

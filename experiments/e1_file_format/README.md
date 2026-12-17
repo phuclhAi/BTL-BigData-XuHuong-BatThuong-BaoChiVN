@@ -102,5 +102,5 @@ Thời gian là trung vị 3 lần chạy (giây). Cụm 1 worker 4 lõi, execut
 | Vùng | Hiện tại | Theo E1 |
 |---|---|---|
 | landing | JSON gzip (Flume) | Giữ: HDFS Sink chỉ ghi được dạng dòng; JSON dễ đọc, dễ kiểm tra |
-| archive (master dataset) | JSON gzip sau compaction | Nên chuyển sang **Parquet zstd**: nhỏ hơn 2,6 lần (185 so với 473 MB), vẫn giữ đủ trường kể cả HTML, đọc vài cột nhanh |
+| archive (master dataset) | JSON gzip sau compaction | **Đã chuyển sang Parquet zstd** (18/12/2026): nhỏ hơn 2,6 lần trong E1; khi sắp theo báo trước khi ghi đạt 5,6 lần (264 so với 1.473 MB), giữ đủ trường kể cả HTML |
 | clean | Parquet snappy | Giữ snappy cho tới khi kiểm tra Impala đọc được zstd (E7); sau đó có thể chuyển sang zstd |
