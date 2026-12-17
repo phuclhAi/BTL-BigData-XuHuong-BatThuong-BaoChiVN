@@ -1,0 +1,12 @@
+# Mặc định để Git tự xử lý xuống dòng
+* text=auto
+# File chạy trong container Linux / bash: luôn LF (CRLF làm hỏng bash, cấu hình Flume, Hadoop)
+*.sh          text eol=lf
+*.conf        text eol=lf
+*.env         text eol=lf
+*.yml         text eol=lf
+*.py          text eol=lf
+Dockerfile    text eol=lf
+# Nhị phân
+*.docx binary
+*.png  binary
