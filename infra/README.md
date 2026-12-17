@@ -36,3 +36,16 @@ Ghi chú cấu hình:
 - Flume bị tắt đột ngột (crash, `docker kill`) để lại file đang ghi dở `_part-flume.*.tmp` không bao giờ được đóng.
   Chạy `bash scripts/recover_flume_orphans.sh` (thu hồi lease HDFS rồi đổi tên) trước các job batch. Dừng Flume
   đúng cách bằng `docker compose stop flume` để nó tự đóng file.
+
+## Cấu hình Spark
+
+`spark/spark-defaults.conf` được gắn vào cả spark-master và spark-worker:
+
+- `spark.master`;
+- `dfs.replication=1`: container Spark không đọc `hadoop/hadoop.env`. Thiếu dòng này, file Spark ghi có hệ số
+  nhân bản 3 trên cụm 1 DataNode, và fsck báo thiếu bản sao;
+- executor 2,5 GB;
+- múi giờ Asia/Ho_Chi_Minh;
+- `PYTHONPATH=/opt/project`, để executor import được `common/`.
+
+File ghi trước khi có cấu hình này được sửa bằng `hdfs dfs -setrep -R 1 /news`.

@@ -102,6 +102,7 @@ services:
       SPARK_NO_DAEMONIZE: "true"
     volumes:
       - ../:/opt/project          # code của project (batch/, streaming/, profiling/)
+      - ./spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
 
   spark-worker:
     image: apache/spark:3.5.6-python3
@@ -117,6 +118,7 @@ services:
       SPARK_WORKER_MEMORY: 3g
     volumes:
       - ../:/opt/project
+      - ./spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
 
 volumes:
   namenode:
