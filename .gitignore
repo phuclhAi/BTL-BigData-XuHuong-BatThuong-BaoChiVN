@@ -1,0 +1,34 @@
+# Dữ liệu: không đưa lên GitHub (trừ mẫu nhỏ)
+data/*
+!data/sample/
+*.jsonl
+*.jsonl.gz
+*.parquet
+*.db
+*.log
+logs/
+checkpoints/
+spark-warehouse/
+metastore_db/
+
+# Bí mật
+.env
+.env.*
+*.local.yaml
+.hf_token
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Editor / HĐH
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

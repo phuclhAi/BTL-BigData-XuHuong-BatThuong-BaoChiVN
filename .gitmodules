@@ -1,0 +1,3 @@
+[submodule "ingestion/news-crawler"]
+	path = ingestion/news-crawler
+	url = https://github.com/VietCH57/news-crawler.git
