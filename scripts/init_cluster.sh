@@ -3,6 +3,7 @@
 #   - tạo các vùng dữ liệu trên HDFS (đề xuất bản 2, mục 6.2)
 #   - tạo topic Kafka (mục 6.1)
 # Chạy lại nhiều lần không sao (bỏ qua thứ đã có).
+# Máy cá nhân: raw_articles giữ 12 giờ (Flume ghi xuống HDFS ngay); cụm thật: KAFKA_RETENTION_MS=604800000 (7 ngày).
 #
 #   bash scripts/init_cluster.sh
 #   KAFKA_RF=3 HDFS_RF=2 bash scripts/init_cluster.sh     # cụm 3 node
@@ -32,7 +33,7 @@ KT="/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092"
 # raw_articles: khóa = article_id -> mọi phiên bản của một bài cùng partition, giữ thứ tự
 $COMPOSE exec -T kafka $KT --create --if-not-exists --topic raw_articles \
   --partitions "$PARTITIONS" --replication-factor "$KAFKA_RF" \
-  --config retention.ms=604800000 \
+  --config retention.ms="${KAFKA_RETENTION_MS:-43200000}" \
   --config max.message.bytes=5242880 \
   --config min.insync.replicas="$(( KAFKA_RF > 1 ? 2 : 1 ))"
 $COMPOSE exec -T kafka $KT --create --if-not-exists --topic alerts \

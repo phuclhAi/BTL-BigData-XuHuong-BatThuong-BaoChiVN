@@ -38,7 +38,8 @@ services:
     ports:
       - "9864:9864"     # Web UI DataNode
     volumes:
-      - datanode:/data/datanode
+      # Block HDFS (phần dữ liệu lớn nhất) nằm trên ổ chứa project, không nằm trong ổ đĩa ảo của Docker (ổ C)
+      - ../data/hdfs/datanode:/data/datanode
 
   # ------------------------------------------------------------------ Kafka (KRaft, không cần ZooKeeper)
   kafka:
@@ -119,6 +120,5 @@ services:
 
 volumes:
   namenode:
-  datanode:
   kafka:
   flume:
