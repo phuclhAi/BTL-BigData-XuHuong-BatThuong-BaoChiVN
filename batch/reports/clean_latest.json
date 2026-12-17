@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-12-17T18:16:25+07:00",
+  "input_files": 3,
+  "records_raw": 3534,
+  "records_after_dedup": 3534,
+  "duplicates_removed": 0,
+  "articles_clean": 3509,
+  "partition_by": "published_month",
+  "output_files": 2,
+  "output_mb": 8.4,
+  "seconds": 30.3,
+  "by_source": {
+    "thanhnien": 342,
+    "vtcnews": 394,
+    "sggp": 401,
+    "vov": 37,
+    "tuoitre": 717,
+    "vietnamnet": 382,
+    "vietnamplus": 402,
+    "vnexpress": 71,
+    "tienphong": 363,
+    "nhandan": 400
+  },
+  "by_category": {
+    "Thời sự": 729,
+    "Kinh tế": 577,
+    "Đời sống": 385,
+    "Thế giới": 316,
+    "Thể thao": 255,
+    "Pháp luật": 248,
+    "Giải trí": 243,
+    "Công nghệ": 176,
+    "Giáo dục": 173,
+    "Sức khỏe": 169,
+    "Khác": 132,
+    "Du lịch": 55,
+    "Xe": 51
+  },
+  "other_category_pct_by_source": {
+    "thanhnien": 2.6,
+    "vtcnews": 8.4,
+    "sggp": 5.0,
+    "vov": 0.0,
+    "tuoitre": 0.8,
+    "vietnamnet": 12.8,
+    "vietnamplus": 0.0,
+    "vnexpress": 0.0,
+    "tienphong": 1.7,
+    "nhandan": 2.3
+  },
+  "edited_articles": 3,
+  "removed_articles": 0,
+  "partitions": {
+    "2026-11": 24,
+    "2026-12": 3485
+  }
+}
