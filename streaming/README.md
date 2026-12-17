@@ -1,7 +1,7 @@
 # Speed layer
 
-Job Spark Structured Streaming đọc topic `articles` trong Kafka:
+Spark Structured Streaming đọc topic `raw_articles` trong Kafka:
 
-- Đếm từ khóa/thực thể theo cửa sổ trượt (ví dụ 1 giờ, trượt 15 phút).
-- So với mức nền lấy từ batch view để gắn cờ đột biến.
-- Ghi realtime view sang serving layer.
+- Tách từ, khử trùng lặp gần (MinHash) trong cửa sổ 48 giờ.
+- Đếm từ khóa/chuyên mục theo cửa sổ trượt (1 giờ, 6 giờ), tính z-score so với baseline 14 ngày.
+- Ghi realtime view vào Elasticsearch; đợt bùng phát ghi vào topic `alerts`.

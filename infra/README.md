@@ -1,10 +1,11 @@
 # Hạ tầng
 
-`docker-compose.yml` dựng cụm chạy trên một máy:
+Cụm 3 node chạy bằng Docker Compose (theo đề xuất, mục 8.1):
 
-- Zookeeper/KRaft + Kafka
-- HDFS: NameNode + DataNode
-- Spark: master + worker
-- NoSQL cho serving layer
+| Node | Dịch vụ |
+|---|---|
+| node 1 | NameNode, ResourceManager, Kafka, Flume |
+| node 2 | DataNode, Spark, Hive, Impala |
+| node 3 | DataNode, Elasticsearch, Kibana |
 
-Cấu hình riêng từng thành phần đặt trong thư mục con (`hadoop/`, `spark/`, `kafka/`).
+Mỗi node một file compose hoặc dùng chung một file với profile. Cấu hình riêng đặt trong thư mục con (`hadoop/`, `spark/`, `kafka/`, ...).

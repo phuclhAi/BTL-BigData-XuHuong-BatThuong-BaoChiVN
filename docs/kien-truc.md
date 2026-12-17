@@ -1,36 +1,44 @@
 # Kiến trúc hệ thống
 
-> Bản nháp, sẽ cập nhật sau khi chốt góp ý của giảng viên.
+Theo bản đề xuất ([de-xuat/de-xuat.md](de-xuat/de-xuat.md), mục 5), đã điều chỉnh theo góp ý của giảng viên
+([de-xuat/gop-y-giang-vien.md](de-xuat/gop-y-giang-vien.md)).
 
-## Luồng dữ liệu
+![Kiến trúc Lambda](de-xuat/kien-truc-lambda.png)
 
-1. **Thu thập**: `ingestion/news-crawler` đọc RSS (bài mới) và sitemap/trang lưu trữ (bài cũ) của ~10 báo.
-   Mỗi bản tin là một dòng JSON (`article_id`, `source`, `title`, `sapo`, `content`, `category_raw`, `tags`,
-   `published_at`, `crawled_at`, `version_no`, `is_removed`, ...).
-2. **Hàng đợi**: bản tin được đẩy vào Kafka topic `articles`.
-3. **Batch layer**: dữ liệu thô lưu trên HDFS theo phân vùng `dt=/hour=`; Spark làm sạch, tách từ, tính xu hướng
-   và phát hiện bất thường trên toàn bộ lịch sử.
-4. **Speed layer**: Spark Structured Streaming đọc Kafka, đếm từ khóa/thực thể theo cửa sổ thời gian,
-   so với mức nền để cảnh báo đột biến gần thời gian thực.
-5. **Serving layer**: kết quả batch view và realtime view lưu vào NoSQL; API/dashboard đọc ra.
+## Trọng tâm (sau góp ý)
+
+- **Tổ chức lưu trữ và xử lý** là phần chính: master dataset bất biến trên HDFS, định dạng và cách phân vùng,
+  batch view / realtime view, hợp nhất ở Elasticsearch.
+- Phân tích chỉ dùng **một** phương pháp biểu diễn văn bản (TF-IDF / đếm n-gram), giải thích được nó tác động
+  thế nào đến cách tổ chức lưu trữ.
+- Không ưu tiên: LDA/topic modeling, PhoBERT/embedding, sentiment (crawler cũng không lấy bình luận).
+
+## Thành phần và thư mục
+
+| Tầng | Thành phần | Thư mục |
+|---|---|---|
+| Thu thập | Crawler (httpx, selectolax, trafilatura) | `ingestion/news-crawler/` |
+| Thu thập | Kafka: topic `raw_articles`, `alerts` | `ingestion/kafka_producer/`, `infra/` |
+| Thu thập | Flume: Kafka Source → HDFS Sink | `ingestion/flume/` |
+| Batch layer | HDFS: master dataset bất biến | `infra/` |
+| Batch layer | MapReduce: đếm từ, n-gram, document frequency | `batch/mapreduce/` |
+| Batch layer | Spark batch: làm sạch, khử trùng lặp, TF-IDF, xu hướng, burst | `batch/spark/` |
+| Speed layer | Spark Structured Streaming: burst z-score theo cửa sổ trượt | `streaming/` |
+| Serving layer | Elasticsearch: batch view + realtime view, tìm kiếm toàn văn | `serving/elasticsearch/` |
+| Truy vấn | Hive, Impala, Spark SQL trên Parquet | `query/` |
+| Phân tích | Matlab (mùa vụ, tương quan), Radoop | `analysis/` |
+| Trực quan | Kibana (thời gian thực), Tableau (lịch sử) | `dashboard/` |
+| Phản hồi | Topic `alerts` + bot Telegram | `alerting/` |
 
 ## Vùng dữ liệu trên HDFS
 
-| Vùng | Đường dẫn | Mô tả |
-|---|---|---|
-| landing | `/news/landing/articles/dt=YYYY-MM-DD/hour=HH/` | Bản tin thô từ crawler, giữ nguyên |
-| clean | `/news/clean/articles/` | Đã khử trùng lặp phiên bản, bỏ `html`, chuẩn hóa thời gian (Parquet) |
-| features | `/news/features/` | Từ đã tách, n-gram, thực thể (Parquet) |
-| views | `/news/views/` | Kết quả xu hướng và bất thường theo ngày |
+| Vùng | Đường dẫn | Định dạng | Phân vùng |
+|---|---|---|---|
+| landing | `/news/landing/articles/` | JSON Lines gzip, có HTML, mọi phiên bản | `dt=`, `hour=` theo **giờ thu thập** (chỉ ghi thêm) |
+| clean | `/news/clean/articles/` | Parquet, bản mới nhất mỗi bài, không HTML | `published_date=` |
+| features | `/news/features/` | Parquet: token, n-gram, TF-IDF, chữ ký MinHash | `published_date=` |
+| views | `/news/views/` | Parquet: `term_counts_hourly`, `term_df`, `bursts` | theo ngày |
 
-## Lựa chọn công nghệ (dự kiến)
-
-| Thành phần | Công nghệ | Ghi chú |
-|---|---|---|
-| Hàng đợi | Apache Kafka | |
-| Lưu trữ thô | HDFS | |
-| Xử lý batch | Apache Spark (PySpark) | |
-| Xử lý luồng | Spark Structured Streaming | |
-| Serving | _chưa chốt_ (Cassandra / MongoDB / Elasticsearch) | |
-| Truy vấn ad-hoc | _tùy chọn_ Presto/Trino trên HDFS | |
-| Tách từ tiếng Việt | _chưa chốt_ (underthesea / pyvi / VnCoreNLP) | |
+Landing chia theo giờ thu thập vì dữ liệu đến theo thời gian thực và không bao giờ sửa (đúng tinh thần master
+dataset của Lambda). Các vùng sau chia theo ngày đăng, vì mọi phân tích xu hướng và bùng phát đều lọc theo
+thời gian đăng bài.
