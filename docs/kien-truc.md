@@ -4,7 +4,7 @@ Tóm tắt từ [đề xuất bản 2](de-xuat/de-xuat-v2.md) (mục 5–7). Đ�
 [doi-chieu-bai-giang.md](doi-chieu-bai-giang.md).
 
 ```text
- Crawler (10 báo) ──► Kafka: raw_articles ─┬─► archiver (Structured Streaming) ──► HDFS landing (master dataset)
+ Crawler (10 báo) ──► Kafka: raw_articles ─┬─► Flume (Kafka Source → HDFS Sink) ──► HDFS landing (master dataset)
                                            │                                          │
                                            │                              BATCH LAYER ▼
                                            │                 Spark: compaction, làm sạch, khử trùng lặp
@@ -12,10 +12,10 @@ Tóm tắt từ [đề xuất bản 2](de-xuat/de-xuat-v2.md) (mục 5–7). Đ�
                                            │                 Spark: xu hướng, burst z-score
                                            │                                          │ batch view
                                            │  SPEED LAYER                             ▼
-                                           └─► Structured Streaming ──► realtime view ──► Cassandra (serving)
-                                               (cửa sổ trượt, z-score) ──► Kafka: alerts      │
+                                           └─► Structured Streaming ──► realtime view ──► Cassandra + Elasticsearch
+                                               (cửa sổ trượt, z-score) ──► Kafka: alerts      │        (serving)
                                                                                               ▼
-                                                     Presto: SQL trên Hive (Parquet/HDFS) + Cassandra ──► Dashboard
+                              Presto / Impala: SQL trên Hive (Parquet/HDFS) + Cassandra ──► Dashboard (Kibana, Tableau)
 ```
 
 ## Trọng tâm
@@ -28,14 +28,15 @@ Phân tích dữ liệu đầu vào → tổ chức lưu trữ → xử lý. Ph�
 |---|---|---|
 | Thu thập | Crawler | `ingestion/news-crawler/` |
 | Hàng đợi | Kafka: `raw_articles`, `alerts` | `ingestion/kafka_producer/`, `infra/` |
-| Lưu trữ thô | HDFS: landing → archive | `streaming/` (archiver), `batch/spark/` (compaction) |
+| Nạp vào HDFS | Flume | `ingestion/flume/` |
+| Lưu trữ thô | HDFS: landing → archive | `batch/spark/` (compaction) |
 | Batch | MapReduce, Spark | `batch/` |
 | Speed | Spark Structured Streaming | `streaming/` |
-| Serving | Cassandra | `serving/cassandra/` |
-| Truy vấn | Hive Metastore + Presto | `query/` |
-| Trực quan | Superset / Tableau | `dashboard/` |
+| Serving | Cassandra (chuỗi thời gian), Elasticsearch (kho bài viết) | `serving/` |
+| Truy vấn | Hive Metastore + Presto, Impala | `query/` |
+| Trực quan | Kibana, Tableau | `dashboard/` |
 | Phân tích dữ liệu đầu vào | Spark | `profiling/` |
-| Thực nghiệm E1–E8 | | `experiments/` |
+| Thực nghiệm E1–E9 | | `experiments/` |
 
 ## Vùng dữ liệu trên HDFS
 

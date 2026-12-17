@@ -1,7 +1,4 @@
 # Dashboard
 
-Superset (hoặc Tableau) kết nối Presto qua JDBC. Gồm 3 nhóm biểu đồ:
-
-- Thời gian thực: top từ khóa tăng mạnh 1 giờ / 24 giờ kèm z-score, bùng phát mới nhất, số bài mới theo phút và theo báo.
-- Lịch sử: timeline từ khóa / chuyên mục có đánh dấu bùng phát, heatmap chuyên mục × giờ và chuyên mục × báo.
-- Dữ liệu đầu vào: khối lượng, độ trễ đăng → thu thập, tỷ lệ thiếu dữ liệu theo báo.
+- `kibana/`: đọc Elasticsearch. Gồm thời gian thực (số bài mới theo phút và theo báo, bùng phát mới nhất), tìm kiếm toàn văn.
+- `tableau/`: đọc qua Presto / Impala. Gồm lịch sử (timeline từ khóa / chuyên mục có đánh dấu bùng phát, heatmap chuyên mục × giờ và chuyên mục × báo, tốc độ đưa tin giữa các báo) và dữ liệu đầu vào (khối lượng, độ trễ, tỷ lệ thiếu dữ liệu).

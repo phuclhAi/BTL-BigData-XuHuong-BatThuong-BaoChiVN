@@ -20,8 +20,9 @@ Hệ thống thu thập toàn bộ dòng bài này, lưu trữ lâu dài và tr�
 
 1. Phân tích đặc trưng dữ liệu đầu vào (khối lượng, tốc độ, độ đa dạng, chất lượng) bằng số liệu đo thực tế, và
    dùng kết quả đó để quyết định cách lưu trữ.
-2. Thiết kế và cài đặt tổ chức lưu trữ nhiều tầng: Kafka, HDFS (master dataset bất biến), NoSQL (serving layer),
-   có thực nghiệm so sánh các lựa chọn (định dạng file, phân vùng, nhân bản, mức nhất quán).
+2. Thiết kế và cài đặt tổ chức lưu trữ nhiều tầng: Kafka, HDFS (master dataset bất biến), hai hệ NoSQL ở serving
+   layer (Cassandra và Elasticsearch), có thực nghiệm so sánh các lựa chọn (định dạng file, phân vùng, nhân bản,
+   mức nhất quán, loại NoSQL).
 3. Xử lý theo kiến trúc Lambda: batch layer (MapReduce, Spark) và speed layer (Spark Structured Streaming),
    hợp nhất kết quả ở serving layer.
 4. Phân tích gọn bằng thống kê trên TF-IDF: chuỗi thời gian từ khóa và phát hiện bùng phát bằng z-score.
@@ -116,7 +117,7 @@ sau nén gzip (gồm HTML), thêm ~20% bản ghi phiên bản sửa.
 Kiến trúc Lambda (bài giảng chương 9). Mỗi thành phần ứng với một chương của môn học.
 
 ```text
- Crawler (10 báo) ──► Kafka: raw_articles ─┬─► [archiver] Structured Streaming ──► HDFS landing (master dataset)
+ Crawler (10 báo) ──► Kafka: raw_articles ─┬─► Flume (Kafka Source → HDFS Sink) ──► HDFS landing (master dataset)
                                            │                                          │
                                            │                              BATCH LAYER ▼
                                            │                 Spark: làm sạch, compaction, khử trùng lặp
@@ -124,24 +125,27 @@ Kiến trúc Lambda (bài giảng chương 9). Mỗi thành phần ứng với m
                                            │                 Spark: xu hướng, burst z-score
                                            │                                          │ batch view
                                            │  SPEED LAYER                             ▼
-                                           └─► Structured Streaming ──► realtime view ──► Cassandra (serving)
-                                               (cửa sổ trượt, z-score) ──► Kafka: alerts      │
+                                           └─► Structured Streaming ──► realtime view ──► Cassandra + Elasticsearch
+                                               (cửa sổ trượt, z-score) ──► Kafka: alerts      │        (serving)
                                                                                               ▼
-                                                     Presto: SQL trên Hive (Parquet/HDFS) + Cassandra ──► Dashboard
+                              Presto / Impala: SQL trên Hive (Parquet/HDFS) + Cassandra ──► Dashboard (Kibana, Tableau)
 ```
 
 | Tầng | Thành phần | Vai trò | Chương |
 |---|---|---|---|
 | Thu thập | Crawler (httpx, selectolax, trafilatura) | Lấy bài mới qua RSS, bài cũ qua sitemap | 1 |
 | Hàng đợi | Kafka | Tách crawler khỏi xử lý; một luồng dữ liệu, nhiều nhóm tiêu thụ | 5 |
+| Nạp vào HDFS | Flume (Kafka Source → File Channel → HDFS Sink) | Ghi bản ghi thô xuống vùng landing, gộp thành file lớn khi ghi | 2, 3.3 |
 | Lưu trữ thô | HDFS | Master dataset bất biến, chỉ ghi thêm | 3.1, 3.3 |
 | Batch | MapReduce | TF-IDF và đếm từ khóa theo ngày × báo × chuyên mục | 6 |
 | Batch | Spark (DataFrame, Spark SQL) | Làm sạch, compaction, khử trùng lặp, xu hướng, burst | 7 |
 | Speed | Spark Structured Streaming | Đếm theo cửa sổ trượt, cảnh báo bùng phát gần thời gian thực | 8 |
-| Serving | Cassandra (NoSQL column-family) | Lưu batch view và realtime view, đọc nhanh theo khóa | 4.1, 4.2, 4.3 |
-| Truy vấn | Presto + Hive Metastore | SQL trên Parquet ở HDFS và trên Cassandra, nguồn cho dashboard | 2, 4.6 |
+| Serving | Cassandra (NoSQL column-family) | Batch view và realtime view dạng chuỗi thời gian, đọc nhanh theo khóa | 4.1, 4.2, 4.3 |
+| Serving | Elasticsearch (NoSQL document) | Kho bài viết đã làm sạch: tìm kiếm toàn văn, bài liên quan tới một đợt bùng phát | 4.1, 4.2 |
+| Truy vấn | Hive Metastore + Presto | SQL trên Parquet ở HDFS và trên Cassandra, nguồn cho dashboard | 2, 4.6 |
+| Truy vấn | Impala (mức tối thiểu) | SQL tương tác trên cùng bảng Hive, so sánh với Presto | 2, 4.6 |
 | Phân tích | Spark ML: `HashingTF`, `IDF`, `MinHashLSH` | Biểu diễn TF-IDF, khử trùng lặp gần đúng | 10 |
-| Trực quan | Superset (hoặc Tableau) qua Presto | Dashboard xu hướng và bùng phát | 1 |
+| Trực quan | Kibana (trên Elasticsearch), Tableau (qua Presto / Impala) | Dashboard thời gian thực và lịch sử | 1 |
 
 ## 6. Tổ chức lưu trữ
 
@@ -152,7 +156,7 @@ truy cập dữ liệu (mục 8), và được kiểm chứng bằng thực nghi
 
 | Topic | Partition | Khóa | Replication | Retention | Nhóm tiêu thụ |
 |---|---|---|---|---|---|
-| `raw_articles` | 6 | `article_id` | 3, `min.insync.replicas=2`, `acks=all` | 7 ngày | `hdfs-archiver`, `speed-layer` |
+| `raw_articles` | 6 | `article_id` | 3, `min.insync.replicas=2`, `acks=all` | 7 ngày | `flume-hdfs`, `speed-layer` |
 | `alerts` | 1 | từ khóa | 3 | 30 ngày | `alert-bot`, dashboard |
 
 - Khóa là `article_id`, nên mọi phiên bản của một bài nằm cùng một partition và giữ đúng thứ tự (Kafka chỉ đảm bảo
@@ -160,8 +164,9 @@ truy cập dữ liệu (mục 8), và được kiểm chứng bằng thực nghi
 - Hai nhóm tiêu thụ đọc độc lập cùng một luồng: ghi xuống HDFS và tính realtime view. Thêm nhóm mới không ảnh
   hưởng nhóm cũ.
 - Retention 7 ngày cho phép chạy lại speed layer từ đầu khi sửa code.
-- Ngữ nghĩa giao nhận: Kafka giao **ít nhất một lần** (at-least-once). Bản ghi trùng được loại ở hạ nguồn bằng cặp
-  (`article_id`, `version_no`). Luồng ghi xuống HDFS dùng checkpoint của Structured Streaming để đạt exactly-once.
+- Ngữ nghĩa giao nhận: Kafka và Flume giao **ít nhất một lần** (at-least-once): khi agent Flume khởi động lại, một
+  số bản ghi có thể được ghi xuống HDFS hai lần. Bản ghi trùng được loại ở bước làm sạch bằng cặp
+  (`article_id`, `version_no`), nên kết quả cuối vẫn đúng.
 - HTML ~100–300 KB/bài: bật nén `compression.type=lz4` ở producer, vẫn dưới giới hạn 1 MB mỗi message.
 
 ### 6.2. HDFS: các vùng dữ liệu
@@ -180,8 +185,9 @@ Lý do thiết kế:
   hình *write once, read many* của HDFS và tính bất biến của master dataset. Khi phát hiện lỗi xử lý, luôn tính lại
   được từ landing.
 - **Vấn đề file nhỏ.** Mỗi giờ mỗi máy chỉ sinh một file vài MB, nhỏ hơn nhiều so với block 128 MB. Hàng nghìn file
-  nhỏ làm NameNode tốn bộ nhớ metadata (toàn bộ metadata nằm trong RAM) và làm Spark sinh quá nhiều task. Job
-  **compaction** hằng ngày gộp các file của ngày đã đóng thành file ≥ 128 MB.
+  nhỏ làm NameNode tốn bộ nhớ metadata (toàn bộ metadata nằm trong RAM) và làm Spark sinh quá nhiều task. Xử lý ở
+  hai chỗ: (1) Flume HDFS Sink chỉ đóng file khi đủ `hdfs.rollSize` (~128 MB) hoặc hết `hdfs.rollInterval`
+  (1 giờ); (2) job **compaction** hằng ngày gộp phần còn lại của ngày đã đóng thành file ≥ 128 MB.
 - **Vùng clean chia theo ngày đăng, định dạng Parquet.** Mọi phép phân tích lọc theo thời gian đăng và chỉ đọc vài
   cột (`title`, `content`, `source`, `category`), nên lưu theo cột với phân vùng theo ngày để bỏ qua phân vùng và
   cột không cần đọc.
@@ -189,7 +195,12 @@ Lý do thiết kế:
   landing/archive.
 - **Nhân bản:** hệ số 2 trên cụm 3 node (đủ chịu được mất 1 DataNode, tiết kiệm đĩa so với mặc định 3).
 
-### 6.3. Serving layer: Cassandra
+### 6.3. Serving layer: Cassandra và Elasticsearch
+
+Serving layer dùng **hai loại NoSQL**, mỗi loại cho một kiểu truy cập, và so sánh trực tiếp ở thực nghiệm E9
+(chương 4.1: không có một CSDL "one size fits all").
+
+#### Cassandra: chuỗi thời gian theo khóa
 
 **Vì sao chọn NoSQL column-family (Cassandra):** dữ liệu phục vụ dashboard là chuỗi thời gian theo khóa (từ khóa,
 giờ), ghi liên tục từ speed layer và đọc theo khóa. Cassandra phân tán theo **consistent hashing với virtual node**,
@@ -212,11 +223,22 @@ Mô hình dữ liệu thiết kế theo truy vấn (query-first):
 - **Hợp nhất view:** batch view phủ đến mốc `batch_watermark`; realtime view chỉ giữ phần sau mốc đó và được xóa
   (TTL) khi batch view mới hoàn thành.
 
-### 6.4. Truy vấn SQL: Presto + Hive Metastore
+#### Elasticsearch: kho bài viết và tìm kiếm toàn văn
+
+- Lưu bài đã làm sạch (vùng clean, không HTML) kèm trường `tokens` đã tách từ tiếng Việt, để tìm kiếm đúng từ ghép.
+- Index theo tháng `articles-YYYY.MM`, 3 shard, 1 replica. Truy vấn theo khoảng thời gian chỉ chạm vài index;
+  index cũ có thể đóng hoặc chuyển sang node chậm hơn.
+- Phục vụ: tìm bài theo từ khóa, danh sách bài liên quan tới một đợt bùng phát (thay cho bảng `burst_articles`
+  nếu nhanh hơn, xem E9), nguồn cho Kibana.
+- Elasticsearch ưu tiên tính sẵn sàng: bài mới chỉ tìm thấy sau chu kỳ `refresh` (mặc định 1 giây), là nhất quán
+  cuối cùng (chương 4.2).
+
+### 6.4. Truy vấn SQL: Hive Metastore, Presto, Impala
 
 Các vùng Parquet trên HDFS được khai báo thành bảng external trong Hive Metastore. Presto (chương 4.6) dùng
 connector Hive và connector Cassandra để truy vấn cả hai nơi bằng một câu SQL, tận dụng *partition pruning* và
-*predicate pushdown*. Dashboard kết nối Presto qua JDBC.
+*predicate pushdown*. Impala dùng chung Hive Metastore, chạy cùng bộ truy vấn để so sánh với Presto (E7). Tableau
+kết nối qua JDBC/ODBC.
 
 ## 7. Xử lý dữ liệu
 
@@ -231,14 +253,15 @@ connector Hive và connector Cassandra để truy vấn cả hai nơi bằng m�
 | 5. TF-IDF | **MapReduce** (chuỗi 3–4 job như bài giảng) và Spark ML `HashingTF` + `IDF` | features → features | Cài cả hai để so sánh (E6) |
 | 6. Đếm theo giờ | Spark SQL | features → views | `term_hourly`: số bài, số báo theo từ khóa × giờ × báo |
 | 7. Phát hiện bùng phát | Spark SQL | views → views | z-score so với baseline 14 ngày (mục 8) |
-| 8. Xuất view | Spark Cassandra Connector | views → Cassandra | Ghi batch view, cập nhật `batch_watermark` |
+| 8. Xuất view | Spark Cassandra Connector, Elasticsearch-Hadoop | views → Cassandra; clean → Elasticsearch | Ghi batch view, cập nhật `batch_watermark`; đánh index bài viết |
 
 ### 7.2. Speed layer (liên tục)
 
 - Spark Structured Streaming đọc `raw_articles`, thời gian sự kiện là `published_at`.
 - **Watermark** theo độ trễ đo được ở mục 3.2 (dự kiến 2 giờ): bài đến trễ hơn mức này chỉ được batch layer tính.
 - Cửa sổ trượt 1 giờ, bước 15 phút: đếm số bài và số báo theo từ khóa; so với baseline đọc từ batch view.
-- Output mode `update`, ghi Cassandra qua `foreachBatch`; checkpoint trên HDFS để khôi phục khi lỗi.
+- Output mode `update`, ghi Cassandra (số đếm) và Elasticsearch (bài mới) qua `foreachBatch`; checkpoint trên HDFS
+  để khôi phục khi lỗi.
 - Bùng phát được ghi vào topic `alerts`.
 
 ## 8. Phân tích (gọn) và tác động tới tổ chức lưu trữ
@@ -264,6 +287,7 @@ Tác động của phân tích tới tổ chức lưu trữ:
 | Speed layer so với baseline | Tra cứu nhanh theo từ khóa | Baseline đặt ở Cassandra, không đọc HDFS trong luồng |
 | Khử trùng lặp giữa các báo | So chữ ký trong 48 giờ gần nhất | Lưu chữ ký MinHash cạnh bài, phân vùng theo ngày để chỉ đọc 2–3 phân vùng |
 | Bài bị sửa / gỡ | Lấy bản mới nhất | Landing chỉ ghi thêm mọi phiên bản; clean giữ bản mới nhất |
+| Xem bài liên quan tới một từ khóa / đợt bùng phát | Tìm theo từ, lọc theo thời gian | Elasticsearch: chỉ mục ngược trên trường `tokens` đã tách từ, index theo tháng |
 
 ## 9. Thực nghiệm đánh giá lưu trữ và xử lý
 
@@ -275,12 +299,13 @@ Tác động của phân tích tới tổ chức lưu trữ:
 | E4 | Kafka | Số partition; `acks=0/1/all`; tắt 1 broker; thêm consumer vào nhóm | Thông lượng; mất/trùng bản ghi; phân chia lại partition | 5 |
 | E5 | Cassandra và CAP | Mức nhất quán ONE / QUORUM / ALL; tắt 1 node | Độ trễ đọc/ghi; thao tác nào còn thành công | 4.2, 4.3 |
 | E6 | MapReduce và Spark | Cùng phép TF-IDF; có/không combiner; có/không cache | Thời gian chạy, dữ liệu shuffle | 6, 7 |
-| E7 | Presto | Truy vấn có/không lọc phân vùng; Hive vs Cassandra | Thời gian truy vấn, số split đọc | 4.6 |
+| E7 | Presto và Impala | Cùng bộ truy vấn trên bảng Hive; có/không lọc phân vùng; Presto đọc Hive vs Cassandra | Thời gian truy vấn, số split đọc | 2, 4.6 |
 | E8 | Speed layer | Watermark; khoảng trigger; phát lại ×100 | Độ trễ từ lúc đăng tới lúc cảnh báo; số bài trễ bị bỏ | 8 |
+| E9 | Hai loại NoSQL | Cassandra (column-family) vs Elasticsearch (document) trên cùng dữ liệu | Tốc độ ghi; độ trễ đọc theo khóa, theo khoảng thời gian, tìm toàn văn; dung lượng | 4.1 |
 
 ## 10. Dashboard
 
-Superset (hoặc Tableau) đọc qua Presto:
+Kibana đọc Elasticsearch (thời gian thực, tìm kiếm); Tableau đọc qua Presto / Impala (lịch sử):
 
 - Thời gian thực: top từ khóa tăng mạnh 1 giờ / 24 giờ kèm z-score; danh sách bùng phát mới nhất kèm báo đưa tin
   đầu tiên; số bài mới theo phút và theo báo (giám sát pipeline).
@@ -296,27 +321,28 @@ Cụm 3 node (máy của các thành viên hoặc VM, 8–16 GB RAM), dịch v�
 
 | Node | Dịch vụ |
 |---|---|
-| node 1 | NameNode, Kafka broker, Spark master, Hive Metastore, Presto coordinator |
-| node 2 | DataNode, Kafka broker, Spark worker, Cassandra |
-| node 3 | DataNode, Kafka broker, Spark worker, Cassandra, Superset |
+| node 1 | NameNode, Kafka broker, Flume, Spark master, Hive Metastore, Presto coordinator, Cassandra |
+| node 2 | DataNode, Kafka broker, Spark worker, Cassandra, Impala |
+| node 3 | DataNode, Kafka broker, Spark worker, Cassandra, Elasticsearch, Kibana |
 
 Ngôn ngữ: Python (crawler, PySpark), Java hoặc Python qua Hadoop Streaming (MapReduce), SQL (Spark SQL, Presto,
-CQL).
+Impala, CQL).
 
 ### 11.2. Kế hoạch
 
 | Giai đoạn | Thời gian | Công việc | Kết quả |
 |---|---|---|---|
-| 1 | Tuần 1–2 | Dựng cụm; crawler ghi vào Kafka; archiver Kafka → HDFS; phân tích dữ liệu đầu vào lần 1 | Dữ liệu vào HDFS; báo cáo mục 3 |
-| 2 | Tuần 3–4 | Nạp dữ liệu crawl ngược; compaction, làm sạch, phân vùng; Hive Metastore + Presto | Vùng clean; E1, E2, E3 |
-| 3 | Tuần 5–6 | Tách từ, TF-IDF bằng MapReduce và Spark; `term_hourly`; mô hình Cassandra | Batch view; E5, E6 |
+| 1 | Tuần 1–2 | Dựng cụm; crawler ghi vào Kafka; Flume Kafka → HDFS; phân tích dữ liệu đầu vào lần 1; thử cài Impala sớm | Dữ liệu vào HDFS; báo cáo mục 3 |
+| 2 | Tuần 3–4 | Nạp dữ liệu crawl ngược; compaction, làm sạch, phân vùng; Hive Metastore + Presto + Impala | Vùng clean; E1, E2, E3 |
+| 3 | Tuần 5–6 | Tách từ, TF-IDF bằng MapReduce và Spark; `term_hourly`; Cassandra; index bài viết vào Elasticsearch | Batch view; E5, E6, E9 |
 | 4 | Tuần 7–8 | Speed layer, burst z-score, topic `alerts`; hợp nhất view | Realtime view; E4, E7, E8 |
-| 5 | Tuần 9–10 | Dashboard, đánh giá bùng phát, báo cáo, demo | Hệ thống hoàn chỉnh |
+| 5 | Tuần 9–10 | Dashboard Kibana, Tableau; đánh giá bùng phát; báo cáo, demo | Hệ thống hoàn chỉnh |
 
 ### 11.3. Kết quả kỳ vọng
 
-- Pipeline Lambda chạy liên tục: crawler → Kafka → HDFS / Spark Streaming → Cassandra → Presto → dashboard.
-- Báo cáo phân tích dữ liệu đầu vào bằng số đo thực tế, và bảng kết quả 8 thực nghiệm lưu trữ, xử lý.
+- Pipeline Lambda chạy liên tục: crawler → Kafka → Flume → HDFS / Spark Streaming → Cassandra + Elasticsearch →
+  Presto / Impala → dashboard.
+- Báo cáo phân tích dữ liệu đầu vào bằng số đo thực tế, và bảng kết quả 9 thực nghiệm lưu trữ, xử lý.
 - Phát hiện bùng phát trong vòng 15–30 phút từ khi tin xuất hiện trên ít nhất 3 báo.
 
 ### 11.4. Rủi ro
@@ -324,7 +350,8 @@ CQL).
 | Rủi ro | Mức | Dự phòng |
 |---|---|---|
 | Báo chặn crawler hoặc đổi giao diện | Cao (đã xảy ra với Dân trí, Lao Động) | Giảm tốc, khởi động nhẹ; parser có dự phòng trafilatura; đủ 8–10 báo còn lại |
-| Không đủ RAM chạy toàn bộ dịch vụ | Cao | Chia 3 node, giới hạn heap; Presto và Superset chỉ bật khi cần |
+| Không đủ RAM chạy toàn bộ dịch vụ | Cao | Chia 3 node, giới hạn heap (Cassandra, Elasticsearch ~1–2 GB); Impala, Presto, Kibana chỉ bật khi cần |
+| Impala khó cài đặt | Trung bình | Thử từ tuần 1; nếu không được thì báo giảng viên và chỉ dùng Presto |
 | Tách từ tiếng Việt chậm trên dữ liệu lớn | Trung bình | Đo trước; chuyển sang pyvi; chỉ tách `title` + `sapo` nếu cần |
 | Khối lượng nhỏ hơn ước lượng | Trung bình | Kéo dài crawl ngược tới 2 năm; dùng corpus tin tức công khai sau khi kiểm tra giấy phép |
 | Velocity thấp ban đêm khi demo | Thấp | Phát lại dữ liệu lịch sử vào Kafka ở tốc độ ×100 |
@@ -335,14 +362,17 @@ CQL).
 |---|---|
 | Mục 1, bốn bài toán (dấu `?`) | Rút còn 2 bài toán: xu hướng và bùng phát. "Gom bài cùng sự kiện" chỉ còn ở mức nhóm bài trùng (MinHash). Bỏ "thái độ độc giả". |
 | "là trên các nguồn khác nhau?" (trùng lặp) | Tách rõ hai loại trùng lặp: trong cùng báo (nhiều feed) và giữa các báo (đăng lại), mỗi loại một cách xử lý (mục 3.3). |
-| Chọn 1 phương pháp, tập trung tổ chức lưu trữ, phân tích tác động tới lưu trữ | Chỉ dùng TF-IDF. Thêm mục 3 (phân tích dữ liệu đầu vào), mục 6 (tổ chức lưu trữ), bảng tác động ở mục 8, và 8 thực nghiệm ở mục 9. |
+| Chọn 1 phương pháp, tập trung tổ chức lưu trữ, phân tích tác động tới lưu trữ | Chỉ dùng TF-IDF. Thêm mục 3 (phân tích dữ liệu đầu vào), mục 6 (tổ chức lưu trữ), bảng tác động ở mục 8, và 9 thực nghiệm ở mục 9. |
 | Topic modeling không phải trọng tâm | Bỏ LDA, KMeans, phân cụm sự kiện, PhoBERT, sentiment. |
 
 Các thay đổi khác:
 
 - Bỏ thu thập bình luận (không có ở crawler; chỉ phục vụ sentiment đã bỏ).
 - Danh sách báo cập nhật theo crawler thực tế.
-- Serving layer đổi từ Elasticsearch sang Cassandra để áp dụng nội dung NoSQL của môn (consistent hashing, quorum,
-  CAP). Bỏ Impala, Matlab, Radoop vì không thuộc nội dung bài giảng; truy vấn SQL dùng Presto (chương 4.6).
-- Kafka → HDFS dùng Spark Structured Streaming thay cho Flume (exactly-once nhờ checkpoint).
+- Serving layer thêm Cassandra bên cạnh Elasticsearch, để áp dụng nội dung NoSQL của môn (consistent hashing,
+  quorum, CAP) và so sánh hai loại NoSQL (E9).
+- Truy vấn SQL thêm Presto (chương 4.6), Impala giữ ở mức tối thiểu để so sánh.
+- Flume giữ lại để nạp Kafka → HDFS, cấu hình gộp file để tránh file nhỏ.
+- Bỏ Matlab, Radoop, Spark MLlib cho phân loại / sentiment (phần phân tích, không phải trọng tâm). Spark ML chỉ
+  dùng cho TF-IDF và MinHash.
 - Ước lượng dung lượng tính lại theo cấu hình crawl thực tế.

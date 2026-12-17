@@ -24,15 +24,16 @@ dùng TF-IDF + thống kê (z-score), không nặng học máy.
 | [docs/](docs/) | Đề xuất, góp ý, đối chiếu bài giảng, kiến trúc, báo cáo, slide |
 | [ingestion/news-crawler/](ingestion/news-crawler/) | Crawler báo điện tử (git submodule từ [VietCH57/news-crawler](https://github.com/VietCH57/news-crawler)) |
 | [ingestion/kafka_producer/](ingestion/kafka_producer/) | `KafkaSink` đẩy bản ghi vào Kafka; phát lại dữ liệu lịch sử |
-| [infra/](infra/) | Docker Compose cho cụm 3 node: HDFS/YARN, Kafka, Spark, Hive Metastore, Presto, Cassandra |
+| [ingestion/flume/](ingestion/flume/) | Agent Flume: Kafka → HDFS landing |
+| [infra/](infra/) | Docker Compose cho cụm 3 node: HDFS/YARN, Kafka, Flume, Spark, Hive Metastore, Presto, Impala, Cassandra, Elasticsearch |
 | [profiling/](profiling/) | Phân tích dữ liệu đầu vào (volume, velocity, variety, chất lượng, trùng lặp) |
 | [common/](common/) | Code dùng chung: schema bản ghi, tách từ tiếng Việt, stopwords |
 | [batch/](batch/) | Batch layer: compaction, làm sạch, khử trùng lặp, TF-IDF (MapReduce + Spark), xu hướng, burst |
-| [streaming/](streaming/) | Archiver Kafka → HDFS và speed layer (Spark Structured Streaming) |
-| [serving/](serving/) | Serving layer: schema Cassandra |
-| [query/](query/) | Bảng Hive external, Presto |
-| [dashboard/](dashboard/) | Superset / Tableau qua Presto |
-| [experiments/](experiments/) | Thực nghiệm lưu trữ và xử lý E1–E8 |
+| [streaming/](streaming/) | Speed layer (Spark Structured Streaming) |
+| [serving/](serving/) | Serving layer: Cassandra (chuỗi thời gian) và Elasticsearch (kho bài viết) |
+| [query/](query/) | Bảng Hive external, Presto, Impala |
+| [dashboard/](dashboard/) | Kibana (thời gian thực), Tableau (lịch sử) |
+| [experiments/](experiments/) | Thực nghiệm lưu trữ và xử lý E1–E9 |
 | [alerting/](alerting/) | Cảnh báo bùng phát (tùy chọn) |
 | [notebooks/](notebooks/), [scripts/](scripts/), [tests/](tests/) | EDA, script tiện ích, kiểm thử |
 | [data/](data/) | Dữ liệu cục bộ (không đưa lên GitHub, trừ `data/sample/` nhỏ) |
@@ -50,11 +51,11 @@ Cách chạy crawler: xem [ingestion/news-crawler/README.md](ingestion/news-craw
 ## Kế hoạch (đề xuất bản 2, mục 11.2)
 
 - [ ] Gửi đề xuất bản 2 cho giảng viên; hỏi lại ý comment `?` ở mục 1
-- [ ] Tuần 1–2: dựng cụm; crawler ghi vào Kafka; archiver Kafka → HDFS; phân tích dữ liệu đầu vào lần 1
-- [ ] Tuần 3–4: nạp dữ liệu crawl ngược; compaction, làm sạch, phân vùng; Hive Metastore + Presto; E1, E2, E3
-- [ ] Tuần 5–6: tách từ, TF-IDF bằng MapReduce và Spark; `term_hourly`; Cassandra; E5, E6
+- [ ] Tuần 1–2: dựng cụm; crawler ghi vào Kafka; Flume Kafka → HDFS; phân tích dữ liệu đầu vào lần 1; thử cài Impala
+- [ ] Tuần 3–4: nạp dữ liệu crawl ngược; compaction, làm sạch, phân vùng; Hive Metastore + Presto + Impala; E1, E2, E3
+- [ ] Tuần 5–6: tách từ, TF-IDF bằng MapReduce và Spark; `term_hourly`; Cassandra; Elasticsearch; E5, E6, E9
 - [ ] Tuần 7–8: speed layer, burst z-score, `alerts`; hợp nhất view; E4, E7, E8
-- [ ] Tuần 9–10: dashboard, đánh giá bùng phát, báo cáo, demo
+- [ ] Tuần 9–10: Kibana, Tableau; đánh giá bùng phát; báo cáo, demo
 
 ## Nguồn dữ liệu và nguyên tắc
 

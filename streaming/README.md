@@ -1,8 +1,10 @@
-# Spark Structured Streaming
+# Speed layer: Spark Structured Streaming
 
-Hai job đọc topic `raw_articles`, mỗi job một consumer group riêng:
+`jobs/speed_layer.py`, consumer group `speed-layer`, đọc topic `raw_articles`:
 
-| Job | Vai trò | Ghi chú |
-|---|---|---|
-| `jobs/archiver.py` | Ghi bản ghi thô xuống HDFS landing (`dt=`/`hour=`) | File sink + checkpoint trên HDFS: exactly-once. Thay cho Flume |
-| `jobs/speed_layer.py` | Speed layer: đếm từ khóa theo cửa sổ trượt 1 giờ / bước 15 phút, z-score so với baseline | Event time = `published_at`, watermark theo độ trễ đo được; ghi Cassandra qua `foreachBatch`; bùng phát ghi vào topic `alerts` |
+- Event time = `published_at`, watermark theo độ trễ đo được ở phần phân tích dữ liệu đầu vào (dự kiến 2 giờ).
+- Cửa sổ trượt 1 giờ, bước 15 phút: đếm số bài, số báo theo từ khóa; z-score so với baseline đọc từ Cassandra.
+- Output mode `update`, ghi Cassandra (số đếm) và Elasticsearch (bài mới) qua `foreachBatch`; checkpoint trên HDFS.
+- Bùng phát ghi vào topic `alerts`.
+
+Việc ghi dữ liệu thô xuống HDFS do Flume đảm nhận (`ingestion/flume/`).

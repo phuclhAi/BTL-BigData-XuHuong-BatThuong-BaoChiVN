@@ -1,4 +1,5 @@
 # Truy vấn SQL
 
-- `hive/`: DDL bảng external trên các vùng Parquet ở HDFS (clean, features, views), đăng ký vào Hive Metastore.
-- `presto/`: cấu hình catalog (connector `hive` và `cassandra`) và các truy vấn mẫu cho dashboard, thực nghiệm E7.
+- `hive/`: DDL bảng external trên các vùng Parquet ở HDFS, đăng ký vào Hive Metastore (dùng chung cho Presto và Impala).
+- `presto/`: catalog `hive` và `cassandra`, truy vấn mẫu cho dashboard.
+- `impala/`: chạy cùng bộ truy vấn trên bảng Hive để so sánh với Presto (E7). Mức tối thiểu; nếu không cài được thì chỉ dùng Presto.
