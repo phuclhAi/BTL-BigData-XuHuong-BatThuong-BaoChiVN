@@ -33,3 +33,6 @@ Ghi chú cấu hình:
   ghi (không theo giờ nhận), file đang ghi có tiền tố `_` để Spark bỏ qua, đóng file khi đủ 128 MB / 1 giờ /
   10 phút không có bản ghi mới.
 - Trên Windows (Git Bash) đặt `MSYS_NO_PATHCONV=1` khi truyền đường dẫn HDFS vào `docker compose exec`.
+- Flume bị tắt đột ngột (crash, `docker kill`) để lại file đang ghi dở `_part-flume.*.tmp` không bao giờ được đóng.
+  Chạy `bash scripts/recover_flume_orphans.sh` (thu hồi lease HDFS rồi đổi tên) trước các job batch. Dừng Flume
+  đúng cách bằng `docker compose stop flume` để nó tự đóng file.
