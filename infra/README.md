@@ -9,3 +9,27 @@ Cụm 3 node chạy bằng Docker Compose (mục 11.1 của đề xuất bản 2
 | node 3 | DataNode, Kafka broker, Spark worker, Cassandra, Elasticsearch, Kibana |
 
 Cấu hình riêng đặt trong thư mục con (`hadoop/`, `kafka/`, `flume/`, `spark/`, `cassandra/`, `elasticsearch/`, `presto/`, `impala/`).
+
+## Chạy cụm phát triển trên một máy
+
+```bash
+docker compose -f infra/docker-compose.yml up -d --build   # HDFS, Kafka, Flume, Spark
+bash scripts/init_cluster.sh                                # tạo vùng dữ liệu HDFS + topic Kafka
+docker compose -f infra/docker-compose.yml ps
+docker compose -f infra/docker-compose.yml down             # dừng (dữ liệu giữ trong volume)
+```
+
+| Dịch vụ | Địa chỉ |
+|---|---|
+| NameNode Web UI | http://localhost:9870 |
+| Spark master UI | http://localhost:8085 |
+| Kafka (từ máy host) | localhost:9092 |
+
+Ghi chú cấu hình:
+
+- HDFS 1 DataNode, `dfs.replication=1`; Kafka 1 broker, RF 1. Cụm 3 node: tăng số DataNode / broker và chạy
+  `KAFKA_RF=3 HDFS_RF=2 bash scripts/init_cluster.sh`.
+- Flume (`flume/`): image tự build trên nền `apache/hadoop:3.4.1`. Phân vùng landing theo `crawled_at` trong bản
+  ghi (không theo giờ nhận), file đang ghi có tiền tố `_` để Spark bỏ qua, đóng file khi đủ 128 MB / 1 giờ /
+  10 phút không có bản ghi mới.
+- Trên Windows (Git Bash) đặt `MSYS_NO_PATHCONV=1` khi truyền đường dẫn HDFS vào `docker compose exec`.

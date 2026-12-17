@@ -1,0 +1,124 @@
+# Cụm phát triển chạy trên một máy (Docker Desktop, ~8 GB RAM cho Docker).
+# Cụm 3 node thật dùng cùng cấu hình, chỉ khác số DataNode / broker và hệ số nhân bản.
+#
+#   docker compose -f infra/docker-compose.yml up -d            # HDFS + Kafka + Spark
+#   docker compose -f infra/docker-compose.yml ps
+#   docker compose -f infra/docker-compose.yml down              # dừng, giữ dữ liệu (volume)
+#
+# Giao diện web: NameNode http://localhost:9870 · Spark master http://localhost:8085
+# Kafka từ máy host (crawler): localhost:9092 · từ trong mạng Docker: kafka:19092
+
+name: news-bigdata
+
+x-hadoop: &hadoop
+  image: apache/hadoop:3.4.1
+  user: root
+  env_file: ./hadoop/hadoop.env
+  restart: unless-stopped
+
+services:
+  # ------------------------------------------------------------------ HDFS
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    environment:
+      ENSURE_NAMENODE_DIR: /data/namenode/name   # image chỉ format khi thư mục này chưa có
+    ports:
+      - "9870:9870"     # Web UI
+      - "8020:8020"     # RPC
+    volumes:
+      - namenode:/data/namenode
+
+  datanode:
+    <<: *hadoop
+    hostname: datanode
+    command: ["hdfs", "datanode"]
+    depends_on: [namenode]
+    ports:
+      - "9864:9864"     # Web UI DataNode
+    volumes:
+      - datanode:/data/datanode
+
+  # ------------------------------------------------------------------ Kafka (KRaft, không cần ZooKeeper)
+  kafka:
+    image: apache/kafka:3.9.1
+    hostname: kafka
+    restart: unless-stopped
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: INTERNAL://:19092,CONTROLLER://:9093,EXTERNAL://:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:19092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      # Một broker khi phát triển; cụm 3 node đặt 3 và min.insync.replicas = 2 (đề xuất mục 6.1)
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_RETENTION_HOURS: 168          # 7 ngày
+      # Bản ghi có HTML (trung bình ~270 KB, có bài > 1 MB): nâng giới hạn message lên 5 MB
+      KAFKA_MESSAGE_MAX_BYTES: 5242880
+      KAFKA_REPLICA_FETCH_MAX_BYTES: 5242880
+      KAFKA_HEAP_OPTS: "-Xmx768m -Xms768m"
+    volumes:
+      - kafka:/var/lib/kafka/data
+
+  # ------------------------------------------------------------------ Flume: Kafka -> HDFS landing
+  flume:
+    build: ./flume
+    image: news-bigdata/flume:1.11.0
+    hostname: flume
+    user: root
+    restart: unless-stopped
+    env_file: ./hadoop/hadoop.env
+    depends_on: [namenode, datanode, kafka]
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+    # flume-ng tự đặt JAVA_OPTS=-Xmx20m (bỏ qua biến môi trường): heap phải truyền bằng tham số -X
+    command: ["flume-ng", "agent", "--name", "a1", "--conf", "/opt/flume/conf",
+              "--conf-file", "/opt/flume/conf/flume.conf",
+              "-Xms512m", "-Xmx1g", "-Duser.timezone=Asia/Ho_Chi_Minh", "-Dflume.root.logger=INFO,console"]
+    volumes:
+      - flume:/flume          # checkpoint + dữ liệu của File Channel
+
+  # ------------------------------------------------------------------ Spark (standalone)
+  spark-master:
+    image: apache/spark:3.5.6-python3
+    hostname: spark-master
+    restart: unless-stopped
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
+    ports:
+      - "8085:8080"     # Web UI (cổng 8080 trên máy host thường đã bị chiếm)
+      - "7077:7077"
+    environment:
+      SPARK_NO_DAEMONIZE: "true"
+    volumes:
+      - ../:/opt/project          # code của project (batch/, streaming/, profiling/)
+
+  spark-worker:
+    image: apache/spark:3.5.6-python3
+    hostname: spark-worker
+    restart: unless-stopped
+    depends_on: [spark-master]
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
+    ports:
+      - "8081:8081"
+    environment:
+      SPARK_NO_DAEMONIZE: "true"
+      SPARK_WORKER_CORES: "4"
+      SPARK_WORKER_MEMORY: 3g
+    volumes:
+      - ../:/opt/project
+
+volumes:
+  namenode:
+  datanode:
+  kafka:
+  flume:

@@ -1,6 +1,7 @@
 # Xử lý (batch + streaming)
 pyspark>=3.5
-kafka-python>=2.0
+kafka-python-ng>=2.2
+lz4>=4.3              # nén lz4 cho producer Kafka
 # NLP tiếng Việt (chốt một thư viện sau)
 underthesea>=6.8
 pyvi>=0.1.1

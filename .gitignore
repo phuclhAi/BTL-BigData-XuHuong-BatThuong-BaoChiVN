@@ -11,6 +11,9 @@ checkpoints/
 spark-warehouse/
 metastore_db/
 
+# Kết quả phân tích chạy thử (chỉ commit bản chính thức cho báo cáo)
+profiling/results/
+
 # Bí mật
 .env
 .env.*
