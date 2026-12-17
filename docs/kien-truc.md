@@ -44,6 +44,6 @@ Phân tích dữ liệu đầu vào → tổ chức lưu trữ → xử lý. Ph�
 |---|---|---|---|
 | landing | `/news/landing/articles/` | JSON Lines gzip, có HTML, mọi phiên bản | `dt=`/`hour=` theo giờ thu thập, chỉ ghi thêm |
 | archive | `/news/archive/articles/` | JSON Lines gzip, đã gộp file nhỏ | `dt=` |
-| clean | `/news/clean/articles/` | Parquet, bản mới nhất, không HTML | `published_date=` |
-| features | `/news/features/` | Parquet: token, TF-IDF, MinHash | `published_date=` |
+| clean | `/news/clean/articles/` | Parquet Snappy, bản mới nhất, không HTML | `published_month=`, sắp theo `published_ts` (E2) |
+| features | `/news/features/` | Parquet: token, TF-IDF, MinHash | `published_month=` |
 | views | `/news/views/` | Parquet: `term_hourly`, `term_df`, `bursts` | theo ngày |

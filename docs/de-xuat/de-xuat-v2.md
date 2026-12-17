@@ -175,8 +175,8 @@ truy cập dữ liệu (mục 8), và được kiểm chứng bằng thực nghi
 |---|---|---|---|---|
 | landing | `/news/landing/articles/` | JSON Lines gzip | `dt=`/`hour=` theo **giờ thu thập** | Bản ghi thô, có HTML, mọi phiên bản, chỉ ghi thêm |
 | archive | `/news/archive/articles/` | JSON Lines gzip, đã gộp | `dt=` | Landing của các ngày đã đóng, gộp thành file lớn |
-| clean | `/news/clean/articles/` | Parquet (Snappy) | `published_date=` | Bản mới nhất mỗi bài, bỏ HTML, chuẩn hóa chuyên mục, đánh dấu trùng |
-| features | `/news/features/` | Parquet | `published_date=` | Token, TF-IDF, chữ ký MinHash |
+| clean | `/news/clean/articles/` | Parquet (Snappy) | `published_month=`, trong file sắp theo `published_ts` (theo E2) | Bản mới nhất mỗi bài, bỏ HTML, chuẩn hóa chuyên mục, đánh dấu trùng |
+| features | `/news/features/` | Parquet | `published_month=` | Token, TF-IDF, chữ ký MinHash |
 | views | `/news/views/` | Parquet | theo ngày | `term_hourly`, `term_df`, `bursts` |
 
 Lý do thiết kế:
@@ -186,11 +186,19 @@ Lý do thiết kế:
   được từ landing.
 - **Vấn đề file nhỏ.** Mỗi giờ mỗi máy chỉ sinh một file vài MB, nhỏ hơn nhiều so với block 128 MB. Hàng nghìn file
   nhỏ làm NameNode tốn bộ nhớ metadata (toàn bộ metadata nằm trong RAM) và làm Spark sinh quá nhiều task. Xử lý ở
-  hai chỗ: (1) Flume HDFS Sink chỉ đóng file khi đủ `hdfs.rollSize` (~128 MB) hoặc hết `hdfs.rollInterval`
-  (1 giờ); (2) job **compaction** hằng ngày gộp phần còn lại của ngày đã đóng thành file ≥ 128 MB.
-- **Vùng clean chia theo ngày đăng, định dạng Parquet.** Mọi phép phân tích lọc theo thời gian đăng và chỉ đọc vài
-  cột (`title`, `content`, `source`, `category`), nên lưu theo cột với phân vùng theo ngày để bỏ qua phân vùng và
-  cột không cần đọc.
+  hai chỗ: (1) Flume HDFS Sink chỉ đóng file khi đủ `hdfs.rollSize` (128 MB) hoặc hết `hdfs.rollInterval`
+  (1 giờ). Đo thực tế, `rollSize` tính trên byte trước nén, nên file gzip chỉ ~35 MB. (2) Job **compaction**
+  hằng ngày gộp các file của ngày đã đóng thành file ~128 MB, không gộp lớn hơn. gzip không chia nhỏ được:
+  một file 472 MB chỉ một task đọc, chậm gấp 2,2 lần 4 file 118 MB (E2).
+- **Vùng clean định dạng Parquet, chia theo tháng đăng.** Mọi phép phân tích lọc theo thời gian đăng và chỉ đọc
+  vài cột (`title`, `content`, `source`, `category`), nên lưu theo cột để bỏ qua cột không cần đọc. Trên dữ liệu
+  có HTML, đọc 2 cột bằng Parquet nhanh hơn JSON gzip 8–25 lần (E1).
+  - Ban đầu định chia theo ngày đăng. Nhưng ~2.500 bài/ngày chỉ cho file Parquet ~6 MB/ngày, lại thành
+    file nhỏ.
+  - E2 cho thấy phân vùng theo tháng (~180 MB/tháng) ghi nhanh nhất, truy vấn theo ngày/tuần vẫn chỉ đọc
+    1 file, và đọc toàn bộ nhanh hơn phân vùng báo + ngày 4 lần.
+  - Trong mỗi file, dữ liệu sắp theo `published_ts`, nên Parquet bỏ qua row group ngoài khoảng ngày lọc
+    (theo thống kê min/max).
 - **Tách HTML khỏi các vùng sau.** HTML chiếm phần lớn dung lượng nhưng chỉ cần khi trích xuất lại. Nó chỉ nằm ở
   landing/archive.
 - **Nhân bản:** hệ số 2 trên cụm 3 node (đủ chịu được mất 1 DataNode, tiết kiệm đĩa so với mặc định 3).
@@ -281,11 +289,11 @@ Tác động của phân tích tới tổ chức lưu trữ:
 
 | Phân tích | Cách truy cập dữ liệu | Quyết định lưu trữ |
 |---|---|---|
-| Đếm từ khóa theo ngày × báo × chuyên mục | Quét theo khoảng thời gian, đọc vài cột | Parquet (lưu theo cột), phân vùng `published_date=` |
+| Đếm từ khóa theo ngày × báo × chuyên mục | Quét theo khoảng thời gian, đọc vài cột | Parquet (lưu theo cột), phân vùng `published_month=`, sắp theo `published_ts` |
 | TF-IDF | Cần số tài liệu chứa từ (document frequency) trên toàn kho | Bảng `term_df` tính một lần, cập nhật tăng dần theo ngày; không quét lại toàn kho |
 | Z-score so với 14 ngày trước | Đọc chuỗi thời gian của từng từ khóa | Tổng hợp sẵn `term_hourly`; Cassandra khóa `(term, month)` để một truy vấn đọc một partition |
 | Speed layer so với baseline | Tra cứu nhanh theo từ khóa | Baseline đặt ở Cassandra, không đọc HDFS trong luồng |
-| Khử trùng lặp giữa các báo | So chữ ký trong 48 giờ gần nhất | Lưu chữ ký MinHash cạnh bài, phân vùng theo ngày để chỉ đọc 2–3 phân vùng |
+| Khử trùng lặp giữa các báo | So chữ ký trong 48 giờ gần nhất | Lưu chữ ký MinHash cạnh bài; lọc theo tháng + `published_ts` để chỉ đọc vài row group |
 | Bài bị sửa / gỡ | Lấy bản mới nhất | Landing chỉ ghi thêm mọi phiên bản; clean giữ bản mới nhất |
 | Xem bài liên quan tới một từ khóa / đợt bùng phát | Tìm theo từ, lọc theo thời gian | Elasticsearch: chỉ mục ngược trên trường `tokens` đã tách từ, index theo tháng |
 

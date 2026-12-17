@@ -1,0 +1,5 @@
+run_at,part,case,files,dirs,blocks,size_mb,avg_file_mb,nn_objects,nn_mem_kb,records,write_s,q_1day_s,q_1day_files,q_7day_by_source_s,q_7day_by_source_files,q_source_1day_s,q_source_1day_files,q_all_by_category_s,q_all_by_category_files
+2026-12-17T19:28:03+07:00,B,none,1,1,1,16.88,16.883,3,0.4,7176,3.901,0.696,1,0.981,1,0.6,1,0.445,1
+2026-12-17T19:28:03+07:00,B,month,2,2,2,17.08,8.54,6,0.9,7176,2.645,0.426,1,0.512,1,0.587,1,0.524,2
+2026-12-17T19:28:03+07:00,B,date,32,32,32,17.43,0.545,96,14.1,7176,6.944,0.46,1,0.759,7,0.481,1,0.853,32
+2026-12-17T19:28:03+07:00,B,source_date,107,107,107,18.18,0.17,321,47.0,7176,9.481,0.443,8,1.793,54,0.331,1,2.034,107
