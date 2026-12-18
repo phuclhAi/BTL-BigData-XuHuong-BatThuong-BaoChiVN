@@ -314,7 +314,7 @@ services:
     profiles: [serving]
     entrypoint: ["sleep", "infinity"]
     environment:
-      PYTHONPATH: /opt/cassandra/lib/cassandra-driver-internal-only-3.25.0.zip:/opt/cassandra/lib/six-1.12.0-py2.py3-none-any.zip:/opt/cassandra/lib/geomet-0.1.0.zip:/opt/cassandra/lib/pure_sasl-0.6.2-py2-none-any.zip
+      PYTHONPATH: /opt/cassandra/lib/cassandra-driver-internal-only-3.25.0.zip/cassandra-driver-3.25.0:/opt/cassandra/lib/six-1.12.0-py2.py3-none-any.zip:/opt/cassandra/lib/geomet-0.1.0.zip:/opt/cassandra/lib/pure_sasl-0.6.2-py2-none-any.zip
       TZ: Asia/Ho_Chi_Minh
     volumes:
       - ../serving/cassandra:/opt/serving:ro
