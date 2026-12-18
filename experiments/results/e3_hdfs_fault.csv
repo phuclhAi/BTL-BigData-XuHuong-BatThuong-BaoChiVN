@@ -1,0 +1,37 @@
+run_at,phase,file,rf,t_since_kill_s,readable,checksum_ok,read_s,live_replicas,missing_blocks,under_replicated,detail
+2026-12-18T12:18:50+0700,write,/news/experiments/e3/rf1.bin,1,,,,22.9,,,,placement: datanode=2 datanode2=1 
+2026-12-18T12:18:50+0700,write,/news/experiments/e3/rf2.bin,2,,,,40.3,,,,placement: datanode2=3 datanode3=3 
+2026-12-18T12:18:50+0700,write,/news/experiments/e3/rf3.bin,3,,,,47.1,,,,placement: datanode=3 datanode2=3 datanode3=3 
+2026-12-18T12:18:50+0700,before,/news/experiments/e3/rf1.bin,1,0,yes,yes,26.2,3,0,0,; client_failover=0
+2026-12-18T12:18:50+0700,before,/news/experiments/e3/rf2.bin,2,0,yes,yes,26.4,6,0,0,; client_failover=0
+2026-12-18T12:18:50+0700,before,/news/experiments/e3/rf3.bin,3,0,yes,yes,30.2,9,0,0,; client_failover=0
+2026-12-18T12:18:50+0700,after_kill,/news/experiments/e3/rf1.bin,1,0.5,no,no,52.8,3,0,0,NameNode chưa biết DataNode chết; client_failover=4
+2026-12-18T12:18:50+0700,after_kill,/news/experiments/e3/rf2.bin,2,63.4,yes,yes,55.7,6,0,0,NameNode chưa biết DataNode chết; client_failover=0
+2026-12-18T12:18:50+0700,after_kill,/news/experiments/e3/rf3.bin,3,128.3,yes,yes,54.9,9,0,0,NameNode chưa biết DataNode chết; client_failover=1
+2026-12-18T12:18:50+0700,dead_detected,,,201.2,,,,,,,datanode
+2026-12-18T12:18:50+0700,rf2_rereplicated,/news/experiments/e3/rf2.bin,2,215.7,,,,,,,,
+2026-12-18T12:18:50+0700,after_rereplication,/news/experiments/e3/rf1.bin,1,237.4,no,no,39.2,1,2,0,2 DataNode sống; client_failover=0
+2026-12-18T12:18:50+0700,after_rereplication,/news/experiments/e3/rf2.bin,2,312.1,yes,yes,32.9,6,0,0,2 DataNode sống; client_failover=0
+2026-12-18T12:18:50+0700,after_rereplication,/news/experiments/e3/rf3.bin,3,355.3,yes,yes,38.6,6,0,3,2 DataNode sống; client_failover=0
+2026-12-18T12:18:50+0700,restarted,,,23.6,,,,,,,healthy_after_s=50.6
+2026-12-18T12:18:50+0700,after_restart,/news/experiments/e3/rf1.bin,1,474.5,yes,yes,47.8,3,0,0,3 DataNode sống; client_failover=0
+2026-12-18T12:18:50+0700,after_restart,/news/experiments/e3/rf2.bin,2,552.9,yes,yes,82.0,6,0,0,3 DataNode sống; client_failover=0
+2026-12-18T12:18:50+0700,after_restart,/news/experiments/e3/rf3.bin,3,646.2,yes,yes,60.3,9,0,0,3 DataNode sống; client_failover=0
+2026-12-18T12:37:16+0700,write,/news/experiments/e3/rf1.bin,1,,,,71.0,,,,placement: datanode=3 
+2026-12-18T12:37:16+0700,write,/news/experiments/e3/rf2.bin,2,,,,106.8,,,,placement: datanode=2 datanode2=2 datanode3=2 
+2026-12-18T12:37:16+0700,write,/news/experiments/e3/rf3.bin,3,,,,166.9,,,,placement: datanode=3 datanode2=3 datanode3=3 
+2026-12-18T12:37:16+0700,before,/news/experiments/e3/rf1.bin,1,0,yes,yes,73.7,3,0,0,; client_failover=0
+2026-12-18T12:37:16+0700,before,/news/experiments/e3/rf2.bin,2,0,yes,yes,148.9,6,0,0,; client_failover=0
+2026-12-18T12:37:16+0700,before,/news/experiments/e3/rf3.bin,3,0,yes,yes,31.3,9,0,0,; client_failover=0
+2026-12-18T12:37:16+0700,after_kill,/news/experiments/e3/rf1.bin,1,0.3,no,no,32.6,3,0,0,NameNode chưa biết DataNode chết; client_failover=4
+2026-12-18T12:37:16+0700,after_kill,/news/experiments/e3/rf2.bin,2,42.7,yes,yes,20.4,6,0,0,NameNode chưa biết DataNode chết; client_failover=1
+2026-12-18T12:37:16+0700,after_kill,/news/experiments/e3/rf3.bin,3,68.0,yes,yes,19.4,9,0,0,NameNode chưa biết DataNode chết; client_failover=1
+2026-12-18T12:37:16+0700,dead_detected,,,149.1,,,,,,,datanode
+2026-12-18T12:37:16+0700,rf2_rereplicated,/news/experiments/e3/rf2.bin,2,152.8,,,,,,,,
+2026-12-18T12:37:16+0700,after_rereplication,/news/experiments/e3/rf1.bin,1,173.1,no,no,15.0,0,3,0,2 DataNode sống; client_failover=0
+2026-12-18T12:37:16+0700,after_rereplication,/news/experiments/e3/rf2.bin,2,193.6,yes,yes,16.2,6,0,0,2 DataNode sống; client_failover=0
+2026-12-18T12:37:16+0700,after_rereplication,/news/experiments/e3/rf3.bin,3,214.1,yes,yes,14.0,6,0,3,2 DataNode sống; client_failover=0
+2026-12-18T12:37:16+0700,restarted,,,9.3,,,,,,,healthy_after_s=15.9
+2026-12-18T12:37:16+0700,after_restart,/news/experiments/e3/rf1.bin,1,263.6,yes,yes,13.8,3,0,0,3 DataNode sống; client_failover=0
+2026-12-18T12:37:16+0700,after_restart,/news/experiments/e3/rf2.bin,2,281.1,yes,yes,13.9,6,0,0,3 DataNode sống; client_failover=0
+2026-12-18T12:37:16+0700,after_restart,/news/experiments/e3/rf3.bin,3,299.4,yes,yes,14.3,9,0,0,3 DataNode sống; client_failover=0

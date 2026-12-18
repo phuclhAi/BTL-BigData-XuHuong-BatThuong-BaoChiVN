@@ -41,6 +41,23 @@ services:
       # Block HDFS (phần dữ liệu lớn nhất) nằm trên ổ chứa project, không nằm trong ổ đĩa ảo của Docker (ổ C)
       - ../data/hdfs/datanode:/data/datanode
 
+  # DataNode 2 và 3: cùng cấu hình, dữ liệu riêng trên ổ D (thực nghiệm E3: chịu lỗi, nhân bản)
+  datanode2:
+    <<: *hadoop
+    hostname: datanode2
+    command: ["hdfs", "datanode"]
+    depends_on: [namenode]
+    volumes:
+      - ../data/hdfs/datanode2:/data/datanode
+
+  datanode3:
+    <<: *hadoop
+    hostname: datanode3
+    command: ["hdfs", "datanode"]
+    depends_on: [namenode]
+    volumes:
+      - ../data/hdfs/datanode3:/data/datanode
+
   # ------------------------------------------------------------------ Kafka (KRaft, không cần ZooKeeper)
   kafka:
     image: apache/kafka:3.9.1

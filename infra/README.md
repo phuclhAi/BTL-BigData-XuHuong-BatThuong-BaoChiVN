@@ -21,7 +21,7 @@ docker compose -f infra/docker-compose.yml down             # dừng (dữ liệ
 
 | Dịch vụ | Địa chỉ |
 |---|---|
-| NameNode Web UI | http://localhost:9870 |
+| NameNode Web UI (xem 3 DataNode, block) | http://localhost:9870 |
 | Spark master UI | http://localhost:8085 |
 | Kafka (từ máy host) | localhost:9092 |
 | Presto Web UI / JDBC | http://localhost:8090 |
@@ -29,8 +29,14 @@ docker compose -f infra/docker-compose.yml down             # dừng (dữ liệ
 
 Ghi chú cấu hình:
 
-- HDFS 1 DataNode, `dfs.replication=1`; Kafka 1 broker, RF 1. Cụm 3 node: tăng số DataNode / broker và chạy
-  `KAFKA_RF=3 HDFS_RF=2 bash scripts/init_cluster.sh`.
+- HDFS:
+  - 3 DataNode (`datanode`, `datanode2`, `datanode3`, dữ liệu ở `data/hdfs/datanode*` trên ổ D:);
+    `dfs.replication=2`;
+  - `heartbeat.recheck-interval=60 s`: DataNode bị coi là chết sau ~2,5 phút, thay vì 10,5 phút như mặc định (E3);
+  - từ 18/12/2026 nâng từ 1 lên 2 bản sao bằng `hdfs dfs -setrep -R 2 /news`.
+- Kafka: 1 broker, RF 1.
+- Dữ liệu HDFS đi qua cơ chế chia sẻ thư mục Windows ↔ Docker Desktop, nên tốc độ đọc/ghi thấp và dao động
+  (10–20 MB/s). Thực nghiệm chỉ nên so sánh trong cùng điều kiện.
 - Flume (`flume/`): image tự build trên nền `apache/hadoop:3.4.1`. Phân vùng landing theo `crawled_at` trong bản
   ghi (không theo giờ nhận), file đang ghi có tiền tố `_` để Spark bỏ qua, đóng file khi đủ 128 MB / 1 giờ /
   10 phút không có bản ghi mới.
