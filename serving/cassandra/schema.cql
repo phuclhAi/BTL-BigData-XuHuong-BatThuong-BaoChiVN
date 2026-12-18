@@ -31,19 +31,27 @@ CREATE TABLE IF NOT EXISTS news.top_terms (
   PRIMARY KEY ((day), hour, rank)
 ) WITH CLUSTERING ORDER BY (hour DESC, rank ASC);
 
--- Các đợt bùng phát phát hiện trong ngày (07_burst, speed layer).
+-- Các đợt bùng phát trong ngày, của cả hai tầng: layer = 'batch' (07_burst, một dòng một đợt) hoặc 'speed'
+-- (speed layer, một dòng một cảnh báo). Hai tầng cùng một từ, cùng giờ không ghi đè nhau (layer nằm trong khóa).
+--   SELECT detected_at, term, layer, zscore, event_terms FROM news.bursts WHERE day = '2026-12-18';
 CREATE TABLE IF NOT EXISTS news.bursts (
   day          date,
-  detected_at  timestamp,
+  detected_at  timestamp,     -- batch: hết giờ đầu tiên của đợt; speed: lúc speed layer phát cảnh báo
   term         text,
-  hour         timestamp,
+  layer        text,
+  hour         timestamp,     -- batch: giờ đầu của đợt; speed: đầu cửa sổ 1 giờ
+  n_hours      int,
   n_articles   int,
   n_sources    int,
-  baseline     double,
+  hour_total   int,           -- tổng số bài (mọi từ) trong giờ / cửa sổ: mẫu số của tỷ lệ
+  baseline     double,        -- số bài kỳ vọng = hour_total x mean_p
   zscore       double,
   first_source text,
-  PRIMARY KEY ((day), detected_at, term)
-) WITH CLUSTERING ORDER BY (detected_at DESC, term ASC);
+  first_title  text,
+  event_id     text,          -- batch: các đợt chung >= 50% số bài gộp thành một sự kiện
+  event_terms  text,
+  PRIMARY KEY ((day), detected_at, term, layer)
+) WITH CLUSTERING ORDER BY (detected_at DESC, term ASC, layer ASC);
 
 -- Bài thuộc một đợt bùng phát, theo thứ tự đăng: dòng đầu là báo đưa tin đầu tiên.
 CREATE TABLE IF NOT EXISTS news.burst_articles (
@@ -64,3 +72,45 @@ CREATE TABLE IF NOT EXISTS news.batch_watermark (
   rows        bigint,
   updated_at  timestamp
 );
+
+-- Baseline cho speed layer (07_burst -> 08_export): tỷ lệ bài có từ đó theo giờ trong ngày, 14 ngày gần nhất.
+-- Speed layer nạp cả bảng (~10^5 dòng) vào bộ nhớ lúc khởi động, không đọc HDFS trong luồng (đề xuất mục 8).
+CREATE TABLE IF NOT EXISTS news.term_baseline (
+  term    text,
+  hod     int,              -- giờ trong ngày 0..23 (giờ Việt Nam)
+  mean_p  double,
+  std_p   double,
+  days    int,
+  idf     double,           -- null: từ không có trong term_df
+  asof    date,
+  PRIMARY KEY ((term), hod)
+);
+
+-- REALTIME VIEW (speed layer). Hết hạn sau 3 ngày (TTL): khi đó batch view đã phủ khoảng thời gian này, đúng
+-- nguyên tắc Lambda "realtime view chỉ bù phần batch chưa tính". Truy vấn hợp nhất: serving/merge_view.py.
+--   Số bài theo giờ (cửa sổ 1 giờ bắt đầu ở phút 00), cùng khóa với term_hourly (source = '_all').
+CREATE TABLE IF NOT EXISTS news.term_hourly_rt (
+  term        text,
+  month       text,
+  hour        timestamp,
+  n_articles  int,
+  n_sources   int,
+  updated_at  timestamp,
+  PRIMARY KEY ((term, month), hour)
+) WITH default_time_to_live = 259200;
+
+--   Từ khóa đang tăng: mọi cửa sổ trượt 1 giờ (bước 15 phút) có z >= 1, kèm z-score. Dashboard đọc cửa sổ mới nhất.
+--   SELECT window_start, term, n_articles, zscore FROM news.trending_rt WHERE day = '2026-12-18' LIMIT 200;
+CREATE TABLE IF NOT EXISTS news.trending_rt (
+  day           date,
+  window_start  timestamp,
+  term          text,
+  n_articles    int,
+  n_sources     int,
+  window_total  int,
+  baseline      double,
+  zscore        double,
+  updated_at    timestamp,
+  PRIMARY KEY ((day), window_start, term)
+) WITH CLUSTERING ORDER BY (window_start DESC, term ASC)
+  AND default_time_to_live = 259200;

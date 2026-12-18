@@ -1,0 +1,29 @@
+{
+  "index_patterns": ["bursts"],
+  "template": {
+    "settings": {"number_of_shards": 1, "number_of_replicas": 0},
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "term":               {"type": "keyword"},
+        "event_id":           {"type": "keyword"},
+        "event_terms":        {"type": "keyword"},
+        "event_size":         {"type": "integer"},
+        "start_hour":         {"type": "date"},
+        "end_hour":           {"type": "date"},
+        "day":                {"type": "date", "format": "yyyy-MM-dd"},
+        "n_hours":            {"type": "integer"},
+        "n_articles":         {"type": "integer"},
+        "n_sources":          {"type": "integer"},
+        "hour_total":         {"type": "integer"},
+        "baseline":           {"type": "float"},
+        "zscore":             {"type": "float"},
+        "first_source":       {"type": "keyword"},
+        "first_title":        {"type": "text"},
+        "first_published_at": {"type": "date"},
+        "n_articles_total":   {"type": "integer"},
+        "n_sources_total":    {"type": "integer"}
+      }
+    }
+  }
+}

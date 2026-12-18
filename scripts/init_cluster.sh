@@ -39,5 +39,9 @@ $COMPOSE exec -T kafka $KT --create --if-not-exists --topic raw_articles \
 $COMPOSE exec -T kafka $KT --create --if-not-exists --topic alerts \
   --partitions 1 --replication-factor "$KAFKA_RF" \
   --config retention.ms=2592000000
+# replay_articles: dữ liệu phát lại x100 cho speed layer (E8, demo); tách khỏi raw_articles để Flume không ghi
+# bản phát lại vào master dataset
+$COMPOSE exec -T kafka $KT --create --if-not-exists --topic replay_articles \
+  --partitions "$PARTITIONS" --replication-factor "$KAFKA_RF" --config retention.ms=86400000
 $COMPOSE exec -T kafka $KT --describe --topic raw_articles
 $COMPOSE exec -T kafka $KT --describe --topic alerts

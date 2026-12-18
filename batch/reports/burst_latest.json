@@ -1,0 +1,900 @@
+{
+  "generated_at": "2026-12-18T19:40:05+07:00",
+  "params": {
+    "baseline_days": 14,
+    "min_days": 7,
+    "cover_ratio": 0.3,
+    "z": 3.0,
+    "min_articles": 5,
+    "min_sources": 3,
+    "min_std": 1.0,
+    "min_idf": 2.5,
+    "merge_gap": 3,
+    "event_overlap": 0.5
+  },
+  "days_total": 49,
+  "days_covered": 34,
+  "median_articles_per_day": 783.0,
+  "days_not_covered": [
+    "2026-09-06",
+    "2026-11-01",
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-07",
+    "2026-11-08",
+    "2026-11-09",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-15"
+  ],
+  "candidate_hours": 2277,
+  "burst_hours": 1055,
+  "bursts": 878,
+  "events": 524,
+  "outputs": {
+    "bursts": {
+      "rows": 878,
+      "mb": 0.098
+    },
+    "burst_articles": {
+      "rows": 6750,
+      "mb": 0.692
+    },
+    "term_baseline": {
+      "rows": 103044,
+      "mb": 1.08
+    }
+  },
+  "seconds": 94.5,
+  "baseline_asof": "2026-12-19",
+  "baseline_days": [
+    "2026-12-05",
+    "2026-12-18",
+    14
+  ],
+  "bursts_events_per_day": {
+    "2026-11-23": [
+      3,
+      3
+    ],
+    "2026-11-24": [
+      15,
+      6
+    ],
+    "2026-11-25": [
+      3,
+      3
+    ],
+    "2026-11-26": [
+      8,
+      7
+    ],
+    "2026-11-27": [
+      9,
+      6
+    ],
+    "2026-11-28": [
+      20,
+      7
+    ],
+    "2026-11-29": [
+      12,
+      9
+    ],
+    "2026-11-30": [
+      22,
+      13
+    ],
+    "2026-12-01": [
+      32,
+      16
+    ],
+    "2026-12-02": [
+      32,
+      20
+    ],
+    "2026-12-03": [
+      36,
+      29
+    ],
+    "2026-12-04": [
+      32,
+      20
+    ],
+    "2026-12-05": [
+      41,
+      22
+    ],
+    "2026-12-06": [
+      31,
+      21
+    ],
+    "2026-12-07": [
+      52,
+      33
+    ],
+    "2026-12-08": [
+      34,
+      28
+    ],
+    "2026-12-09": [
+      69,
+      40
+    ],
+    "2026-12-10": [
+      50,
+      27
+    ],
+    "2026-12-11": [
+      37,
+      28
+    ],
+    "2026-12-12": [
+      47,
+      22
+    ],
+    "2026-12-13": [
+      34,
+      20
+    ],
+    "2026-12-14": [
+      53,
+      32
+    ],
+    "2026-12-15": [
+      54,
+      33
+    ],
+    "2026-12-16": [
+      49,
+      28
+    ],
+    "2026-12-17": [
+      39,
+      30
+    ],
+    "2026-12-18": [
+      64,
+      21
+    ]
+  },
+  "top_events": [
+    {
+      "start": "2026-12-18 08:00",
+      "event_terms": "bắt, khởi_tố, hiền, hiếu",
+      "event_size": 20,
+      "ev_articles": 48,
+      "ev_sources": 10,
+      "zscore": 13.39,
+      "first_source": "tuoitre",
+      "first_title": "Khởi tố Quách Ngọc Tuyên, Hứa Minh Đạt, Hiếu Hiền, Lê Nam cùng nhiều diễn viên đóng phim giang hồ"
+    },
+    {
+      "start": "2026-11-24 10:00",
+      "event_terms": "nổ, nguyễn_văn_tuyết, phố, tử_vong",
+      "event_size": 8,
+      "ev_articles": 52,
+      "ev_sources": 5,
+      "zscore": 12.86,
+      "first_source": "vietnamplus",
+      "first_title": "Hà Nội: Nỗ lực cứu chữa các nạn nhân trong vụ nổ bình gas tại phố Nguyễn Văn Tuyết"
+    },
+    {
+      "start": "2026-12-10 07:00",
+      "event_terms": "triển_lãm, quốc_phòng, khai_mạc, tổng_bí_thư",
+      "event_size": 6,
+      "ev_articles": 98,
+      "ev_sources": 8,
+      "zscore": 9.17,
+      "first_source": "vtcnews",
+      "first_title": "Bộ tứ pháo binh Việt Nam lần đầu trình làng có gì đặc biệt?"
+    },
+    {
+      "start": "2026-12-02 20:00",
+      "event_terms": "belarus, aleksandr, cộng_hòa, lukashenko",
+      "event_size": 4,
+      "ev_articles": 25,
+      "ev_sources": 5,
+      "zscore": 8.89,
+      "first_source": "nhandan",
+      "first_title": "[Video] Thời sự 24h ngày 2/12/2026: Tổng Bí thư, Chủ tịch nước Tô Lâm chủ trì Lễ đón Tổng thống Belarus thăm chính thức Việt Nam"
+    },
+    {
+      "start": "2026-12-07 17:00",
+      "event_terms": "séc, andrej_babis, czech, quốc_hội",
+      "event_size": 5,
+      "ev_articles": 34,
+      "ev_sources": 8,
+      "zscore": 8.87,
+      "first_source": "vietnamplus",
+      "first_title": "Thủ tướng Lê Minh Hưng hội đàm với Thủ tướng Cộng hòa Séc Andrej Babis"
+    },
+    {
+      "start": "2026-12-11 17:00",
+      "event_terms": "triển_lãm, quốc_phòng, tham_quan",
+      "event_size": 3,
+      "ev_articles": 21,
+      "ev_sources": 8,
+      "zscore": 8.68,
+      "first_source": "tienphong",
+      "first_title": "Trung Nguyên Legend tiếp tục tạo ấn tượng tại Triển lãm Quốc phòng Quốc tế Việt Nam 2026"
+    },
+    {
+      "start": "2026-12-18 07:00",
+      "event_terms": "ung_thư, hoàng, qua_đời, hậu",
+      "event_size": 10,
+      "ev_articles": 42,
+      "ev_sources": 10,
+      "zscore": 8.57,
+      "first_source": "vietnamnet",
+      "first_title": "Hậu Hoàng qua đời ở tuổi 31"
+    },
+    {
+      "start": "2026-12-10 20:00",
+      "event_terms": "liên_bang, nga, trần_thanh_mẫn, quốc_hội",
+      "event_size": 6,
+      "ev_articles": 56,
+      "ev_sources": 8,
+      "zscore": 8.56,
+      "first_source": "nhandan",
+      "first_title": "Chủ tịch Quốc hội Trần Thanh Mẫn bắt đầu thăm chính thức Liên bang Nga"
+    },
+    {
+      "start": "2026-12-09 10:00",
+      "event_terms": "nhiệm_kỳ, hđnd, kiều_bào, họp",
+      "event_size": 19,
+      "ev_articles": 118,
+      "ev_sources": 8,
+      "zscore": 8.53,
+      "first_source": "vietnamnet",
+      "first_title": "Ông Nguyễn Đình Viên làm Phó chủ tịch tỉnh Đắk Lắk"
+    },
+    {
+      "start": "2026-12-10 20:00",
+      "event_terms": "triển_lãm, quốc_phòng, hồ, màn",
+      "event_size": 5,
+      "ev_articles": 98,
+      "ev_sources": 8,
+      "zscore": 8.4,
+      "first_source": "thanhnien",
+      "first_title": "MB phát huy bản lĩnh doanh nghiệp quân đội trên hành trình chuyển đổi số"
+    },
+    {
+      "start": "2026-12-07 18:00",
+      "event_terms": "án, bị_can, khởi_tố, gas",
+      "event_size": 8,
+      "ev_articles": 47,
+      "ev_sources": 8,
+      "zscore": 8.37,
+      "first_source": "tienphong",
+      "first_title": "Shark Thủy nêu kế hoạch khắc phục hậu quả trong tù, cam kết không buông xuôi"
+    },
+    {
+      "start": "2026-12-16 20:00",
+      "event_terms": "cháy, đại_nam, tử_vong, đám",
+      "event_size": 4,
+      "ev_articles": 10,
+      "ev_sources": 7,
+      "zscore": 8.33,
+      "first_source": "sggp",
+      "first_title": "Điều tra nguyên nhân vụ cháy khu du lịch Đại Nam"
+    },
+    {
+      "start": "2026-12-05 09:00",
+      "event_terms": "nổ, xô_viết, nghệ_tĩnh, bị_thương",
+      "event_size": 6,
+      "ev_articles": 16,
+      "ev_sources": 6,
+      "zscore": 8.33,
+      "first_source": "vtcnews",
+      "first_title": "Nhân chứng ngửi thấy mùi gas từ căn nhà phát nổ khiến 5 người bị thương ở TP.HCM"
+    },
+    {
+      "start": "2026-12-18 08:00",
+      "event_terms": "kháng_chiến, kỷ_niệm, lăng, viếng",
+      "event_size": 8,
+      "ev_articles": 87,
+      "ev_sources": 10,
+      "zscore": 8.02,
+      "first_source": "sggp",
+      "first_title": "Về nơi Bác Hồ viết “Lời kêu gọi Toàn quốc kháng chiến”"
+    },
+    {
+      "start": "2026-12-08 09:00",
+      "event_terms": "hđnd, họp, nghị_quyết, khai_mạc",
+      "event_size": 5,
+      "ev_articles": 39,
+      "ev_sources": 8,
+      "zscore": 8.0,
+      "first_source": "vtcnews",
+      "first_title": "HĐND TP.HCM xem xét hơn 100 nội dung, bàn sắp xếp Sở Du lịch, An toàn thực phẩm"
+    },
+    {
+      "start": "2026-12-15 21:00",
+      "event_terms": "thượng_đỉnh, g20",
+      "event_size": 2,
+      "ev_articles": 54,
+      "ev_sources": 8,
+      "zscore": 8.0,
+      "first_source": "vietnamnet",
+      "first_title": "Món quà mang đậm dấu ấn của ông Trump tặng các lãnh đạo dự G20"
+    },
+    {
+      "start": "2026-12-14 06:00",
+      "event_terms": "miami, tô_lâm, tổng_bí_thư, hoa_kỳ",
+      "event_size": 9,
+      "ev_articles": 74,
+      "ev_sources": 8,
+      "zscore": 7.82,
+      "first_source": "tienphong",
+      "first_title": "Tổng Bí thư, Chủ tịch nước tiếp các công ty, tập đoàn tại Hoa Kỳ"
+    },
+    {
+      "start": "2026-12-01 15:00",
+      "event_terms": "danh_sách, unesco, mo, mường",
+      "event_size": 7,
+      "ev_articles": 20,
+      "ev_sources": 8,
+      "zscore": 7.76,
+      "first_source": "vietnamplus",
+      "first_title": "Mo Mường chính thức vào Danh sách di sản cần bảo vệ khẩn cấp của UNESCO"
+    },
+    {
+      "start": "2026-12-08 17:00",
+      "event_terms": "kiều_bào, nước_ngoài",
+      "event_size": 2,
+      "ev_articles": 35,
+      "ev_sources": 8,
+      "zscore": 7.62,
+      "first_source": "vietnamplus",
+      "first_title": "Thủ tướng Lê Minh Hưng gặp gỡ đoàn kiều bào tiêu biểu"
+    },
+    {
+      "start": "2026-12-17 14:00",
+      "event_terms": "thuế, biện_pháp, xuất_cảnh, hoãn",
+      "event_size": 4,
+      "ev_articles": 8,
+      "ev_sources": 6,
+      "zscore": 7.22,
+      "first_source": "vnexpress",
+      "first_title": "Nghiên cứu dừng biện pháp hoãn xuất cảnh đến giữa năm 2028"
+    },
+    {
+      "start": "2026-11-28 22:00",
+      "event_terms": "đà_nẵng, bỏng, nổ",
+      "event_size": 3,
+      "ev_articles": 7,
+      "ev_sources": 6,
+      "zscore": 7.0,
+      "first_source": "vietnamnet",
+      "first_title": "Người dân Đà Nẵng đưa xe lên cầu tránh ngập, chuẩn bị ghe chạy lũ trong đêm"
+    },
+    {
+      "start": "2026-11-28 19:00",
+      "event_terms": "clmv",
+      "event_size": 1,
+      "ev_articles": 7,
+      "ev_sources": 3,
+      "zscore": 6.91,
+      "first_source": "tienphong",
+      "first_title": "Việt Nam, Lào, Campuchia, Myanmar muốn lập 'cơ sở sản xuất chung'"
+    },
+    {
+      "start": "2026-12-09 18:00",
+      "event_terms": "tajikistan, lợi, tiến_hành",
+      "event_size": 3,
+      "ev_articles": 26,
+      "ev_sources": 8,
+      "zscore": 6.88,
+      "first_source": "sggp",
+      "first_title": "Mở ra giai đoạn phát triển mới cho quan hệ Việt Nam - Tajikistan"
+    },
+    {
+      "start": "2026-12-01 22:00",
+      "event_terms": "thăm, tổng_bí_thư, unesco, nhân_dịp",
+      "event_size": 9,
+      "ev_articles": 66,
+      "ev_sources": 8,
+      "zscore": 6.87,
+      "first_source": "tienphong",
+      "first_title": "Chủ tịch Trung Quốc Tập Cận Bình đón và hội đàm với Chủ tịch Triều Tiên Kim Jong-un"
+    },
+    {
+      "start": "2026-12-03 14:00",
+      "event_terms": "quân",
+      "event_size": 1,
+      "ev_articles": 7,
+      "ev_sources": 4,
+      "zscore": 6.85,
+      "first_source": "tuoitre",
+      "first_title": "An táng 200 hài cốt liệt sĩ trở về từ Campuchia: Người đang sống nhớ thương người đã khuất"
+    },
+    {
+      "start": "2026-11-27 19:00",
+      "event_terms": "lào, thủ_tướng, saleumxay_kommasith, thăm",
+      "event_size": 4,
+      "ev_articles": 8,
+      "ev_sources": 4,
+      "zscore": 6.83,
+      "first_source": "vietnamplus",
+      "first_title": "Thủ tướng Lê Minh Hưng hội đàm với Thủ tướng Lào Saleumxay Kommasith"
+    },
+    {
+      "start": "2026-11-28 20:00",
+      "event_terms": "quảng_ngãi, sạt_lở, ngập, lũ",
+      "event_size": 8,
+      "ev_articles": 62,
+      "ev_sources": 6,
+      "zscore": 6.83,
+      "first_source": "sggp",
+      "first_title": "Khoảng 1.800 nhà dân tại Quảng Ngãi bị ngập"
+    },
+    {
+      "start": "2026-11-30 16:00",
+      "event_terms": "tù, thanh, chuyện",
+      "event_size": 3,
+      "ev_articles": 12,
+      "ev_sources": 4,
+      "zscore": 6.77,
+      "first_source": "tuoitre",
+      "first_title": "Chuyển hình phạt tử hình thành tù chung thân cho nhiều trường hợp đủ điều kiện"
+    },
+    {
+      "start": "2026-12-06 22:00",
+      "event_terms": "league, mạch, lpbank, hải_phòng",
+      "event_size": 5,
+      "ev_articles": 12,
+      "ev_sources": 5,
+      "zscore": 6.68,
+      "first_source": "tuoitre",
+      "first_title": "Cầu thủ Việt kiều Pháp hóa người hùng giúp CLB Hà Nội nối dài mạch thắng"
+    },
+    {
+      "start": "2026-12-07 09:00",
+      "event_terms": "chở, voi, công_nhân, đồng_nai",
+      "event_size": 5,
+      "ev_articles": 10,
+      "ev_sources": 6,
+      "zscore": 6.62,
+      "first_source": "thanhnien",
+      "first_title": "Xe máy gắn thùng hông, thùng sau thế nào để không vi phạm luật?"
+    },
+    {
+      "start": "2026-12-16 17:00",
+      "event_terms": "kháng_chiến, toàn_quốc",
+      "event_size": 2,
+      "ev_articles": 11,
+      "ev_sources": 6,
+      "zscore": 6.6,
+      "first_source": "vietnamplus",
+      "first_title": "80 năm Toàn quốc kháng chiến: Lời hiệu triệu làm nên bước ngoặt lịch sử"
+    },
+    {
+      "start": "2026-11-30 22:00",
+      "event_terms": "quốc_hội",
+      "event_size": 1,
+      "ev_articles": 7,
+      "ev_sources": 4,
+      "zscore": 6.6,
+      "first_source": "nhandan",
+      "first_title": "Chủ tịch Quốc hội Trần Thanh Mẫn hội kiến Thủ tướng Vanuatu Jotham Napat"
+    },
+    {
+      "start": "2026-11-26 14:00",
+      "event_terms": "dầu",
+      "event_size": 1,
+      "ev_articles": 12,
+      "ev_sources": 4,
+      "zscore": 6.59,
+      "first_source": "tuoitre",
+      "first_title": "Nhà máy Lọc dầu Dung Quất đạt mốc 60 triệu giờ công an toàn"
+    },
+    {
+      "start": "2026-12-04 10:00",
+      "event_terms": "tin_tức",
+      "event_size": 1,
+      "ev_articles": 7,
+      "ev_sources": 3,
+      "zscore": 6.57,
+      "first_source": "tuoitre",
+      "first_title": "Tin tức giá xe: VinFast VF 6 'bản cũ' còn từ 516 triệu đồng tại đại lý"
+    },
+    {
+      "start": "2026-11-26 17:00",
+      "event_terms": "thuế",
+      "event_size": 1,
+      "ev_articles": 7,
+      "ev_sources": 4,
+      "zscore": 6.56,
+      "first_source": "vtcnews",
+      "first_title": "Việt Nam sẽ tiếp tục đàm phán thương mại với Mỹ về mức thuế bổ sung"
+    },
+    {
+      "start": "2026-12-08 17:00",
+      "event_terms": "quốc_phòng",
+      "event_size": 1,
+      "ev_articles": 32,
+      "ev_sources": 7,
+      "zscore": 6.49,
+      "first_source": "tuoitre",
+      "first_title": "Bộ Quốc phòng Trung Quốc lần đầu lên tiếng về thông tin thử vũ khí trong không gian"
+    },
+    {
+      "start": "2026-12-10 17:00",
+      "event_terms": "âm_nhạc",
+      "event_size": 1,
+      "ev_articles": 13,
+      "ev_sources": 5,
+      "zscore": 6.48,
+      "first_source": "nhandan",
+      "first_title": "Bản corrido về những đóa hồng gai"
+    },
+    {
+      "start": "2026-12-02 19:00",
+      "event_terms": "khởi_tố, mua_bán",
+      "event_size": 2,
+      "ev_articles": 9,
+      "ev_sources": 6,
+      "zscore": 6.47,
+      "first_source": "thanhnien",
+      "first_title": "Khởi tố 6 bị can gây rối, dùng kiếm chém người ở Huế"
+    },
+    {
+      "start": "2026-12-08 09:00",
+      "event_terms": "khóa",
+      "event_size": 1,
+      "ev_articles": 13,
+      "ev_sources": 7,
+      "zscore": 6.45,
+      "first_source": "sggp",
+      "first_title": "Khai mạc kỳ họp thứ 8 HĐND TPHCM khóa XI, nhiệm kỳ 2026-2031: Xem xét, cho ý kiến 111 tờ trình"
+    },
+    {
+      "start": "2026-12-12 19:00",
+      "event_terms": "huế",
+      "event_size": 1,
+      "ev_articles": 7,
+      "ev_sources": 5,
+      "zscore": 6.4,
+      "first_source": "thanhnien",
+      "first_title": "Điện lực thành phố Huế nhận Bằng khen của Thủ tướng Chính phủ"
+    }
+  ],
+  "top_bursts": [
+    {
+      "term": "bắt",
+      "start": "2026-12-18 08:00",
+      "n_hours": 2,
+      "n_articles": 14,
+      "n_sources": 8,
+      "baseline": 0.614,
+      "zscore": 13.39,
+      "first_source": "tuoitre",
+      "first_title": "Khởi tố Quách Ngọc Tuyên, Hứa Minh Đạt, Hiếu Hiền, Lê Nam cùng nhiều diễn viên đóng phim giang hồ"
+    },
+    {
+      "term": "nổ",
+      "start": "2026-11-24 10:00",
+      "n_hours": 3,
+      "n_articles": 13,
+      "n_sources": 5,
+      "baseline": 0.137,
+      "zscore": 12.86,
+      "first_source": "vietnamplus",
+      "first_title": "Hà Nội: Nỗ lực cứu chữa các nạn nhân trong vụ nổ bình gas tại phố Nguyễn Văn Tuyết"
+    },
+    {
+      "term": "nguyễn_văn_tuyết",
+      "start": "2026-11-24 10:00",
+      "n_hours": 3,
+      "n_articles": 12,
+      "n_sources": 5,
+      "baseline": 0.0,
+      "zscore": 12.0,
+      "first_source": "vietnamplus",
+      "first_title": "Hà Nội: Nỗ lực cứu chữa các nạn nhân trong vụ nổ bình gas tại phố Nguyễn Văn Tuyết"
+    },
+    {
+      "term": "phố",
+      "start": "2026-11-24 10:00",
+      "n_hours": 3,
+      "n_articles": 12,
+      "n_sources": 5,
+      "baseline": 0.168,
+      "zscore": 11.83,
+      "first_source": "vietnamplus",
+      "first_title": "Hà Nội: Nỗ lực cứu chữa các nạn nhân trong vụ nổ bình gas tại phố Nguyễn Văn Tuyết"
+    },
+    {
+      "term": "khởi_tố",
+      "start": "2026-12-18 08:00",
+      "n_hours": 2,
+      "n_articles": 11,
+      "n_sources": 7,
+      "baseline": 0.126,
+      "zscore": 10.87,
+      "first_source": "tuoitre",
+      "first_title": "Khởi tố Quách Ngọc Tuyên, Hứa Minh Đạt, Hiếu Hiền, Lê Nam cùng nhiều diễn viên đóng phim giang hồ"
+    },
+    {
+      "term": "triển_lãm",
+      "start": "2026-12-10 07:00",
+      "n_hours": 5,
+      "n_articles": 10,
+      "n_sources": 5,
+      "baseline": 0.829,
+      "zscore": 9.17,
+      "first_source": "vtcnews",
+      "first_title": "Bộ tứ pháo binh Việt Nam lần đầu trình làng có gì đặc biệt?"
+    },
+    {
+      "term": "tuyên",
+      "start": "2026-12-18 08:00",
+      "n_hours": 2,
+      "n_articles": 9,
+      "n_sources": 6,
+      "baseline": 0.0,
+      "zscore": 9.0,
+      "first_source": "tuoitre",
+      "first_title": "Khởi tố Quách Ngọc Tuyên, Hứa Minh Đạt, Hiếu Hiền, Lê Nam cùng nhiều diễn viên đóng phim giang hồ"
+    },
+    {
+      "term": "hiếu",
+      "start": "2026-12-18 08:00",
+      "n_hours": 2,
+      "n_articles": 9,
+      "n_sources": 6,
+      "baseline": 0.0,
+      "zscore": 9.0,
+      "first_source": "tuoitre",
+      "first_title": "Khởi tố Quách Ngọc Tuyên, Hứa Minh Đạt, Hiếu Hiền, Lê Nam cùng nhiều diễn viên đóng phim giang hồ"
+    },
+    {
+      "term": "hiền",
+      "start": "2026-12-18 08:00",
+      "n_hours": 2,
+      "n_articles": 9,
+      "n_sources": 6,
+      "baseline": 0.0,
+      "zscore": 9.0,
+      "first_source": "tuoitre",
+      "first_title": "Khởi tố Quách Ngọc Tuyên, Hứa Minh Đạt, Hiếu Hiền, Lê Nam cùng nhiều diễn viên đóng phim giang hồ"
+    },
+    {
+      "term": "minh_đạt",
+      "start": "2026-12-18 08:00",
+      "n_hours": 2,
+      "n_articles": 9,
+      "n_sources": 6,
+      "baseline": 0.0,
+      "zscore": 9.0,
+      "first_source": "tuoitre",
+      "first_title": "Khởi tố Quách Ngọc Tuyên, Hứa Minh Đạt, Hiếu Hiền, Lê Nam cùng nhiều diễn viên đóng phim giang hồ"
+    },
+    {
+      "term": "bè",
+      "start": "2026-12-18 08:00",
+      "n_hours": 2,
+      "n_articles": 9,
+      "n_sources": 8,
+      "baseline": 0.0,
+      "zscore": 9.0,
+      "first_source": "tuoitre",
+      "first_title": "Khởi tố Quách Ngọc Tuyên, Hứa Minh Đạt, Hiếu Hiền, Lê Nam cùng nhiều diễn viên đóng phim giang hồ"
+    },
+    {
+      "term": "ngọc",
+      "start": "2026-12-18 08:00",
+      "n_hours": 2,
+      "n_articles": 9,
+      "n_sources": 6,
+      "baseline": 0.078,
+      "zscore": 8.92,
+      "first_source": "tuoitre",
+      "first_title": "Khởi tố Quách Ngọc Tuyên, Hứa Minh Đạt, Hiếu Hiền, Lê Nam cùng nhiều diễn viên đóng phim giang hồ"
+    },
+    {
+      "term": "hứa",
+      "start": "2026-12-18 08:00",
+      "n_hours": 2,
+      "n_articles": 9,
+      "n_sources": 6,
+      "baseline": 0.097,
+      "zscore": 8.9,
+      "first_source": "tuoitre",
+      "first_title": "Khởi tố Quách Ngọc Tuyên, Hứa Minh Đạt, Hiếu Hiền, Lê Nam cùng nhiều diễn viên đóng phim giang hồ"
+    },
+    {
+      "term": "belarus",
+      "start": "2026-12-02 20:00",
+      "n_hours": 2,
+      "n_articles": 9,
+      "n_sources": 3,
+      "baseline": 0.115,
+      "zscore": 8.89,
+      "first_source": "nhandan",
+      "first_title": "[Video] Thời sự 24h ngày 2/12/2026: Tổng Bí thư, Chủ tịch nước Tô Lâm chủ trì Lễ đón Tổng thống Belarus thăm chính thức Việt Nam"
+    },
+    {
+      "term": "séc",
+      "start": "2026-12-07 17:00",
+      "n_hours": 3,
+      "n_articles": 9,
+      "n_sources": 3,
+      "baseline": 0.132,
+      "zscore": 8.87,
+      "first_source": "vietnamplus",
+      "first_title": "Thủ tướng Lê Minh Hưng hội đàm với Thủ tướng Cộng hòa Séc Andrej Babis"
+    },
+    {
+      "term": "triển_lãm",
+      "start": "2026-12-11 17:00",
+      "n_hours": 2,
+      "n_articles": 11,
+      "n_sources": 8,
+      "baseline": 1.259,
+      "zscore": 8.68,
+      "first_source": "tienphong",
+      "first_title": "Trung Nguyên Legend tiếp tục tạo ấn tượng tại Triển lãm Quốc phòng Quốc tế Việt Nam 2026"
+    },
+    {
+      "term": "ung_thư",
+      "start": "2026-12-18 07:00",
+      "n_hours": 1,
+      "n_articles": 9,
+      "n_sources": 7,
+      "baseline": 0.428,
+      "zscore": 8.57,
+      "first_source": "vietnamnet",
+      "first_title": "Hậu Hoàng qua đời ở tuổi 31"
+    },
+    {
+      "term": "liên_bang",
+      "start": "2026-12-10 20:00",
+      "n_hours": 3,
+      "n_articles": 9,
+      "n_sources": 4,
+      "baseline": 0.438,
+      "zscore": 8.56,
+      "first_source": "nhandan",
+      "first_title": "Chủ tịch Quốc hội Trần Thanh Mẫn bắt đầu thăm chính thức Liên bang Nga"
+    },
+    {
+      "term": "nhiệm_kỳ",
+      "start": "2026-12-09 10:00",
+      "n_hours": 1,
+      "n_articles": 9,
+      "n_sources": 6,
+      "baseline": 0.474,
+      "zscore": 8.53,
+      "first_source": "vietnamnet",
+      "first_title": "Ông Nguyễn Đình Viên làm Phó chủ tịch tỉnh Đắk Lắk"
+    },
+    {
+      "term": "triển_lãm",
+      "start": "2026-12-10 20:00",
+      "n_hours": 2,
+      "n_articles": 9,
+      "n_sources": 5,
+      "baseline": 0.596,
+      "zscore": 8.4,
+      "first_source": "thanhnien",
+      "first_title": "MB phát huy bản lĩnh doanh nghiệp quân đội trên hành trình chuyển đổi số"
+    },
+    {
+      "term": "án",
+      "start": "2026-12-07 18:00",
+      "n_hours": 3,
+      "n_articles": 9,
+      "n_sources": 6,
+      "baseline": 0.631,
+      "zscore": 8.37,
+      "first_source": "tienphong",
+      "first_title": "Shark Thủy nêu kế hoạch khắc phục hậu quả trong tù, cam kết không buông xuôi"
+    },
+    {
+      "term": "cháy",
+      "start": "2026-12-16 20:00",
+      "n_hours": 1,
+      "n_articles": 10,
+      "n_sources": 7,
+      "baseline": 0.595,
+      "zscore": 8.33,
+      "first_source": "sggp",
+      "first_title": "Điều tra nguyên nhân vụ cháy khu du lịch Đại Nam"
+    },
+    {
+      "term": "nổ",
+      "start": "2026-12-05 09:00",
+      "n_hours": 1,
+      "n_articles": 9,
+      "n_sources": 6,
+      "baseline": 0.673,
+      "zscore": 8.33,
+      "first_source": "vtcnews",
+      "first_title": "Nhân chứng ngửi thấy mùi gas từ căn nhà phát nổ khiến 5 người bị thương ở TP.HCM"
+    },
+    {
+      "term": "kháng_chiến",
+      "start": "2026-12-18 08:00",
+      "n_hours": 8,
+      "n_articles": 11,
+      "n_sources": 5,
+      "baseline": 0.787,
+      "zscore": 8.02,
+      "first_source": "sggp",
+      "first_title": "Về nơi Bác Hồ viết “Lời kêu gọi Toàn quốc kháng chiến”"
+    },
+    {
+      "term": "thượng_đỉnh",
+      "start": "2026-12-15 21:00",
+      "n_hours": 1,
+      "n_articles": 8,
+      "n_sources": 4,
+      "baseline": 0.0,
+      "zscore": 8.0,
+      "first_source": "vietnamnet",
+      "first_title": "Món quà mang đậm dấu ấn của ông Trump tặng các lãnh đạo dự G20"
+    },
+    {
+      "term": "phim",
+      "start": "2026-12-18 08:00",
+      "n_hours": 2,
+      "n_articles": 12,
+      "n_sources": 9,
+      "baseline": 1.243,
+      "zscore": 8.0,
+      "first_source": "tuoitre",
+      "first_title": "Khởi tố Quách Ngọc Tuyên, Hứa Minh Đạt, Hiếu Hiền, Lê Nam cùng nhiều diễn viên đóng phim giang hồ"
+    },
+    {
+      "term": "hđnd",
+      "start": "2026-12-08 09:00",
+      "n_hours": 5,
+      "n_articles": 8,
+      "n_sources": 5,
+      "baseline": 0.0,
+      "zscore": 8.0,
+      "first_source": "vtcnews",
+      "first_title": "HĐND TP.HCM xem xét hơn 100 nội dung, bàn sắp xếp Sở Du lịch, An toàn thực phẩm"
+    },
+    {
+      "term": "hđnd",
+      "start": "2026-12-09 10:00",
+      "n_hours": 7,
+      "n_articles": 11,
+      "n_sources": 5,
+      "baseline": 1.032,
+      "zscore": 8.0,
+      "first_source": "tienphong",
+      "first_title": "Đại biểu HĐND TPHCM kể chuyện chờ xe buýt 45 phút, trễ giờ họp"
+    },
+    {
+      "term": "ca_nhạc",
+      "start": "2026-12-18 08:00",
+      "n_hours": 1,
+      "n_articles": 8,
+      "n_sources": 7,
+      "baseline": 0.0,
+      "zscore": 8.0,
+      "first_source": "vnexpress",
+      "first_title": "Hứa Minh Đạt, Quách Ngọc Tuyên, Hiếu Hiền cùng nhiều diễn viên bị bắt"
+    },
+    {
+      "term": "đại_nam",
+      "start": "2026-12-16 20:00",
+      "n_hours": 1,
+      "n_articles": 8,
+      "n_sources": 7,
+      "baseline": 0.0,
+      "zscore": 8.0,
+      "first_source": "sggp",
+      "first_title": "Điều tra nguyên nhân vụ cháy khu du lịch Đại Nam"
+    }
+  ]
+}

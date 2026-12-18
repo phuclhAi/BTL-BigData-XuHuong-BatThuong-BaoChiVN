@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-18T19:46:02+07:00",
+  "months": "all",
+  "only": [
+    "bursts",
+    "term_baseline"
+  ],
+  "bursts_rows": 878,
+  "bursts_seconds": 9.0,
+  "burst_articles_rows": 6750,
+  "burst_articles_seconds": 6.0,
+  "term_baseline_view": "term_baseline",
+  "term_baseline_rows": 103044,
+  "term_baseline_seconds": 80.1,
+  "seconds": 114.3
+}

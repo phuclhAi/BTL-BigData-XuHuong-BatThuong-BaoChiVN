@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-12-18T19:48:20+07:00",
+  "months": "all",
+  "only": [
+    "term_baseline"
+  ],
+  "term_baseline_view": "term_baseline_asof_20261217",
+  "term_baseline_table": "term_baseline_e8",
+  "term_baseline_rows": 104310,
+  "term_baseline_seconds": 66.1,
+  "seconds": 76.1
+}
