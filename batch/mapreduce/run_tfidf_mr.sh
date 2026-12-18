@@ -46,12 +46,13 @@ run_job() {   # tên  đầu_vào  đầu_ra  số_trường_khóa  mapper  redu
 
 C=()
 [ "$COMBINER" = 1 ] && C=(-combiner "python tfidf_mr.py sum")
-run_job 1-count "$IN"      "$OUT/j1" 2 map1 sum "${C[@]}"
+run_job 1-count "$IN"      "$OUT/j1" 2 map1 sum ${C[@]+"${C[@]}"}   # bash 4.2 + set -u: mảng rỗng
 run_job 2-tf    "$OUT/j1"  "$OUT/j2" 1 map2 reduce2
 run_job 3-idf   "$OUT/j2"  "$OUT/j3" 1 map3 reduce3 -cmdenv N_DOCS="$N_DOCS"
 run_job 4-topk  "$OUT/j3"  "$OUT/top" 1 map4 reduce4 -cmdenv TOP_K="$TOP_K"
 
-# Tổng hợp counter từ log client (hadoop in counter khi job xong)
+# Tổng hợp counter từ log client (hadoop in counter khi job xong). Image apache/hadoop ghi log client ra STDOUT
+# nên đọc cả .out và .log. Đoạn Python dưới chạy bằng Python 2.7: chỉ dùng ký tự ASCII.
 python - "$LOG" "$COMBINER" "$N_DOCS" "$OUT" <<'PY'
 import json, re, sys, os
 log, comb, n, out = sys.argv[1], sys.argv[2] == "1", int(sys.argv[3]), sys.argv[4]
@@ -62,7 +63,7 @@ keys = ["Map input records", "Map output records", "Map output bytes", "Map outp
 times = dict(l.split() for l in open(os.path.join(log, "times")))
 jobs = []
 for name in ["1-count", "2-tf", "3-idf", "4-topk"]:
-    txt = open(os.path.join(log, name + ".log")).read()
+    txt = open(os.path.join(log, name + ".out")).read() + open(os.path.join(log, name + ".log")).read()
     c = {}
     for k in keys:
         m = re.search(r"\s" + re.escape(k) + r"=(\d+)", txt)
