@@ -30,7 +30,9 @@ if [[ " $PHASES " == *" A "* ]]; then
   wait_presto
   bash scripts/presto.sh --file /opt/query/hive/02_sync_partitions.sql >/dev/null
   bash scripts/presto.sh --file /opt/query/hive/03_create_views.sql >/dev/null
-  bash scripts/presto.sh --execute "SHOW TABLES"
+  # SHOW TABLES của Presto 0.289 bị timeout với HMS 3.1 (liệt kê view); kiểm tra bằng truy vấn đếm
+  bash scripts/presto.sh --execute "SELECT 'bursts', count(*) FROM hive.news.bursts UNION ALL
+      SELECT 'term_hourly_all', count(*) FROM hive.news.term_hourly_all" || true
   rm -f "$CSV"
   "$PY" experiments/e7_presto_sparksql/presto_runner.py --reps "$REPS"
   $COMPOSE exec -T spark-master /opt/spark/bin/spark-submit \

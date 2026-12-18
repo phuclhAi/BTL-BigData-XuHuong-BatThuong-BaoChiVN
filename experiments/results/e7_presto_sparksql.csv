@@ -1,0 +1,23 @@
+engine,query,group,description,reps,seconds_median,seconds_min,seconds_first,rows,digest,splits,files_read,mb_read,processed_rows,note
+presto,Q1,phân vùng,"Số bài theo báo x ngày trong tuần đầu tháng 12, CÓ lọc cột phân vùng published_month",3,0.721,0.626,0.743,56,b2a13cdca530,53,,0.1,30127,"cpu 102 ms, peak 0.0 MB"
+presto,Q2,phân vùng,Như Q1 nhưng KHÔNG lọc published_month: phải mở mọi phân vùng (tháng),3,0.634,0.634,0.714,56,b2a13cdca530,55,,0.13,30127,"cpu 114 ms, peak 0.0 MB"
+presto,Q3,cột,"Đọc 2 cột nhỏ (category, word_count) trên toàn bộ bảng",3,0.672,0.634,0.867,13,a8ea28cbf888,55,,0.17,42125,"cpu 156 ms, peak 0.0 MB"
+presto,Q4,cột,Đọc cột lớn content (toàn văn) trên toàn bộ bảng,3,6.216,5.212,7.734,10,c96676948c68,55,,82.0,42125,"cpu 1204 ms, peak 1.8 MB"
+presto,Q5,join,"Join lớn tfidf (840 nghìn dòng) x articles theo article_id, đếm từ khác nhau: có shuffle",3,3.963,3.956,6.451,10,555ca933302f,138,,6.49,881904,"cpu 1198 ms, peak 11.3 MB"
+presto,Q6,join,"Bài có từ bùng phát trong top TF-IDF đúng ngày bùng phát, theo báo (bảng nhỏ bursts x tfidf)",3,1.684,1.64,1.521,10,89dd5d7a443c,164,,3.37,601451,"cpu 1460 ms, peak 2.1 MB"
+presto,Q7,tra cứu,"Tìm một bài theo article_id, không biết tháng: quét cột article_id của mọi file",3,0.54,0.531,0.588,1,6dda2b2bb0d3,21,,3.3,42124,"cpu 73 ms, peak 0.0 MB"
+presto,Q8,tra cứu,"Chuỗi thời gian một từ khóa trong tháng (view term_hourly_all, file sắp theo term): bỏ qua row group",3,0.532,0.522,0.615,37,5a020d619ed4,19,,2.27,391418,"cpu 167 ms, peak 0.0 MB"
+spark-sql,startup,phiên,Khởi động SparkSession,1,15.62,15.62,15.62,,,,,,,
+spark-sql,Q1,phân vùng,"Số bài theo báo x ngày trong tuần đầu tháng 12, CÓ lọc cột phân vùng published_month",3,1.181,1.07,8.401,56,b2a13cdca530,,1,72.1,,
+spark-sql,Q2,phân vùng,Như Q1 nhưng KHÔNG lọc published_month: phải mở mọi phân vùng (tháng),3,1.277,1.043,1.344,56,b2a13cdca530,,3,99.5,,
+spark-sql,Q3,cột,"Đọc 2 cột nhỏ (category, word_count) trên toàn bộ bảng",3,0.969,0.835,1.503,13,a8ea28cbf888,,3,99.5,,
+spark-sql,Q4,cột,Đọc cột lớn content (toàn văn) trên toàn bộ bảng,3,4.102,3.843,4.625,10,c96676948c68,,3,99.5,,
+spark-sql,Q5,join,"Join lớn tfidf (840 nghìn dòng) x articles theo article_id, đếm từ khác nhau: có shuffle",3,2.711,2.343,3.437,10,555ca933302f,,6,111.9,,
+spark-sql,Q6,join,"Bài có từ bùng phát trong top TF-IDF đúng ngày bùng phát, theo báo (bảng nhỏ bursts x tfidf)",3,1.444,1.253,2.378,10,89dd5d7a443c,,2,8.88,,
+spark-sql,Q7,tra cứu,"Tìm một bài theo article_id, không biết tháng: quét cột article_id của mọi file",3,1.918,1.297,5.508,1,6dda2b2bb0d3,,3,99.5,,
+spark-sql,Q8,tra cứu,"Chuỗi thời gian một từ khóa trong tháng (view term_hourly_all, file sắp theo term): bỏ qua row group",3,1.117,1.051,1.13,37,5a020d619ed4,,1,1.48,,
+presto,QC1,cassandra,"Chuỗi thời gian 'bão' tháng 12 từ Cassandra: khóa phân vùng (term, month) đẩy xuống Cassandra",3,0.699,0.647,4.913,37,5a020d619ed4,19,,0.0,81,"cpu 39 ms, peak 0.0 MB"
+presto,QH1,cassandra,"Cùng câu hỏi trên Hive (view term_hourly_all, Parquet sắp theo term): so với QC1",3,1.028,1.0,4.0,37,5a020d619ed4,19,,2.27,391418,"cpu 261 ms, peak 0.0 MB"
+presto,QC2,cassandra,"Không có khóa phân vùng: Presto phải quét mọi token range của bảng term_hourly (1,36 triệu dòng)",3,4.406,2.743,8.332,1,72f73dfe4e2a,66,,1.3,1359923,"cpu 1490 ms, peak 0.0 MB"
+presto,QH2,cassandra,"Cùng phép đếm trên Hive: quét cột, lọc phân vùng",3,0.407,0.386,0.567,1,72f73dfe4e2a,18,,0.18,391418,"cpu 50 ms, peak 0.0 MB"
+presto,QF1,liên nguồn,"Một truy vấn, hai kho: đợt bùng phát 18/12 (Hive) x baseline theo giờ của từ đó (Cassandra)",3,1.223,1.021,1.321,15,b6b4a1d1910e,115,,0.13,105096,"cpu 1033 ms, peak 0.0 MB"

@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 VN = timezone(timedelta(hours=7))
 START = datetime(2026, 12, 17, 12, tzinfo=VN)
 END = datetime(2026, 12, 18, 12, tzinfo=VN)
-ORDER = ["wm30m_t30", "wm2h_t30", "wm6h_t30", "wm2h_t10", "wm2h_t120"]
+ORDER = ["wm30m_t30", "wm2h_t30", "wm6h_t30", "wm2h_t10", "wm2h_t120", "wm2h_t30_z4"]
 
 
 def pct(xs, p):
@@ -125,7 +125,7 @@ def main() -> None:
         d_sim = [(m[0] - bb[i]["start"]).total_seconds() / 60 for i, m in matched.items()]
         d_live = [(m[1] - bb[i]["start"]).total_seconds() / 60 for i, m in matched.items()]
         rows.append({
-            "label": label, "watermark": cfg.get("watermark"), "trigger": cfg.get("trigger"),
+            "label": label, "watermark": cfg.get("watermark"), "trigger": cfg.get("trigger"), "z": cfg.get("z"),
             "input_records": inp, "late_dropped": drop_dedup,
             "late_pct": round(100 * drop_dedup / inp, 1) if inp else None,
             "agg_rows_dropped": drop_agg,

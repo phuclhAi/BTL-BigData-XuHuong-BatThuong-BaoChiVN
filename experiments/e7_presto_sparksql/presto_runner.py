@@ -40,6 +40,8 @@ def run(server: str, sql: str, catalog: str, schema: str) -> tuple[list, dict, f
 
 
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")       # console Windows mặc định cp1252
     ap = argparse.ArgumentParser()
     ap.add_argument("--server", default="http://localhost:8090")
     ap.add_argument("--queries", default=os.path.join(HERE, "queries.sql"))

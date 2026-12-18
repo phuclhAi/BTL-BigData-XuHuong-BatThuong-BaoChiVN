@@ -1,0 +1,8 @@
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                        HOST            CLIENT-ID
+g1              grp             1          11420           11420           0               consumer-g1-1-b409abf9-5dbf-41bb-8471-3d0e5529f796 /172.21.0.5     consumer-g1-1
+g1              grp             2          10974           10974           0               consumer-g1-1-b409abf9-5dbf-41bb-8471-3d0e5529f796 /172.21.0.5     consumer-g1-1
+g1              grp             0          5198            5198            0               consumer-g1-1-b409abf9-5dbf-41bb-8471-3d0e5529f796 /172.21.0.5     consumer-g1-1
+g1              grp             5          7062            7062            0               consumer-g1-1-d392989e-0dd7-420b-a104-299f854f0510 /172.21.0.5     consumer-g1-1
+g1              grp             3          10766           10766           0               consumer-g1-1-d392989e-0dd7-420b-a104-299f854f0510 /172.21.0.5     consumer-g1-1
+g1              grp             4          14580           14580           0               consumer-g1-1-d392989e-0dd7-420b-a104-299f854f0510 /172.21.0.5     consumer-g1-1

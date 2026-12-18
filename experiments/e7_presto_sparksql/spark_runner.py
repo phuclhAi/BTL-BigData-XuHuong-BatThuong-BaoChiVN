@@ -72,7 +72,7 @@ def main() -> None:
     startup = round(time.perf_counter() - t0, 2)
     ui, app_id = spark.sparkContext.uiWebUrl, spark.sparkContext.applicationId
     print(f"[e7-spark] phiên Spark sẵn sàng sau {startup} s; bảng: "
-          f"{[t.name for t in spark.catalog.listTables('news')]}", flush=True)
+          f"{[r.tableName for r in spark.sql('SHOW TABLES IN news').collect()]}", flush=True)
 
     last_id = -1
     out = [{"engine": "spark-sql", "query": "startup", "group": "phiên", "description": "Khởi động SparkSession",

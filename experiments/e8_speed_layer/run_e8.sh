@@ -25,10 +25,11 @@ OUT=experiments/e8_speed_layer/runs
 mkdir -p "$OUT"
 
 declare -A WM=( [wm30m_t30]="30 minutes" [wm2h_t30]="2 hours" [wm6h_t30]="6 hours"
-                [wm2h_t10]="2 hours" [wm2h_t120]="2 hours" )
+                [wm2h_t10]="2 hours" [wm2h_t120]="2 hours" [wm2h_t30_z4]="2 hours" )
 declare -A TR=( [wm30m_t30]="30 seconds" [wm2h_t30]="30 seconds" [wm6h_t30]="30 seconds"
-                [wm2h_t10]="10 seconds" [wm2h_t120]="120 seconds" )
-RUNS=${RUNS:-"wm2h_t30 wm30m_t30 wm6h_t30 wm2h_t10 wm2h_t120"}
+                [wm2h_t10]="10 seconds" [wm2h_t120]="120 seconds" [wm2h_t30_z4]="30 seconds" )
+declare -A Z=( [wm2h_t30_z4]=4 )                 # ngưỡng z của cảnh báo (mặc định 3)
+RUNS=${RUNS:-"wm2h_t30 wm30m_t30 wm6h_t30 wm2h_t10 wm2h_t120 wm2h_t30_z4"}
 
 for label in $RUNS; do
   echo "=== $(date '+%H:%M:%S') $label: watermark ${WM[$label]}, trigger ${TR[$label]}"
@@ -40,7 +41,7 @@ for label in $RUNS; do
       /opt/project/streaming/jobs/speed_layer.py --topic replay_articles --starting-offsets latest \
       --cassandra "${CASS:-cassandra1,cassandra2,cassandra3}" \
       --checkpoint "hdfs://namenode:8020/news/checkpoints/e8_$label" --baseline-table term_baseline_e8 \
-      --watermark "${WM[$label]}" --trigger "${TR[$label]}" --speed "$SPEED" \
+      --watermark "${WM[$label]}" --trigger "${TR[$label]}" --speed "$SPEED" --z "${Z[$label]:-3}" \
       --layer "e8-$label" --label "$label" --metrics "/opt/project/$OUT/$label.jsonl" \
       --idle-stop 2 --stop-file "/opt/project/$OUT/$label.done" \
       > "$OUT/$label.log" 2>&1 &

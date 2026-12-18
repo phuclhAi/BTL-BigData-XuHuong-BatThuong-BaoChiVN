@@ -1,0 +1,18 @@
+part,config,reps,records,records_per_s,mb_per_s,mb_per_s_min_max,lat_avg_ms,lat_p50_ms,lat_p95_ms,lat_p99_ms,acked,send_errors,in_topic,lost_acked,duplicates,unacked_but_written,assignments,rebalance_pause_ms
+1_throughput,partitions=1 acks=0,3,20000,6464.12,63.13,41.85 / 82.58,335.06,378,447,456,,,,,,,,
+1_throughput,partitions=1 acks=1,3,20000,7344.84,71.73,53.13 / 87.15,300.72,317,396,398,,,,,,,,
+1_throughput,partitions=1 acks=all,3,20000,4093.33,39.97,32.36 / 44.13,620.34,642,951,985,,,,,,,,
+1_throughput,partitions=3 acks=0,3,20000,7191.66,70.23,55.31 / 73.07,23.98,18,65,80,,,,,,,,
+1_throughput,partitions=3 acks=1,3,20000,6738.54,65.81,60.24 / 74.69,37.17,34,80,119,,,,,,,,
+1_throughput,partitions=3 acks=all,3,20000,5910.17,57.72,39.76 / 62.26,348.7,369,552,589,,,,,,,,
+1_throughput,partitions=6 acks=0,3,20000,8822.23,86.15,68.22 / 87.66,76.99,51,297,364,,,,,,,,
+1_throughput,partitions=6 acks=1,3,20000,6983.24,68.2,61.73 / 76.44,83.53,74,167,199,,,,,,,,
+1_throughput,partitions=6 acks=all,3,20000,4834.42,47.21,46.43 / 51.92,434.97,461,627,695,,,,,,,,
+2_broker_kill,acks0,,40000,,,,,,,,37624,2376,37624,0,0,0,,
+2_broker_kill,acks1,,40000,,,,,,,,36337,3663,36337,0,0,0,,
+2_broker_kill,acksall_noidem,,40000,,,,,,,,40000,0,40000,0,0,0,,
+2_broker_kill,acksall_idem,,40000,,,,,,,,40000,0,40000,0,0,0,,
+3_consumer_group,c1,,26224,,,,,,,,,,,,,,6 -> 3 -> 2,14 / 12
+3_consumer_group,c2,,20416,,,,,,,,,,,,,,3 -> 2 -> 3,231 / 2921
+3_consumer_group,c3,,13360,,,,,,,,,,,,,,2 -> 3,18
+3_consumer_group,tổng,,60000,,,,,,,,60000,,60000,0,0,,,

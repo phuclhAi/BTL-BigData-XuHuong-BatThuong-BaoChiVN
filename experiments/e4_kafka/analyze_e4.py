@@ -9,10 +9,12 @@ của từng consumer; đọc trùng = tổng số bản ghi các consumer đọ
 from __future__ import annotations
 
 import collections
+import sys
 import csv
 import json
 import os
 import re
+import statistics
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RUNS = os.path.join(HERE, "runs")
@@ -34,17 +36,26 @@ def jsonl(path):
 
 
 def throughput(rows):
+    """Mỗi cấu hình có thể đo nhiều lượt (rep=...): lấy trung vị từng chỉ số."""
     path = os.path.join(RUNS, "throughput.log")
     if not os.path.exists(path):
         return
     pat = re.compile(r"partitions=(\d+) acks=(\w+) \| (\d+) records sent, ([\d.]+) records/sec \(([\d.]+) MB/sec\), "
                      r"([\d.]+) ms avg latency, ([\d.]+) ms max latency, (\d+) ms 50th, (\d+) ms 95th, (\d+) ms 99th")
+    runs = collections.defaultdict(list)
     for line in open(path, encoding="utf-8"):
         m = pat.search(line)
         if m:
-            rows.append({"part": "1_throughput", "config": f"partitions={m[1]} acks={m[2]}", "records": int(m[3]),
-                         "records_per_s": float(m[4]), "mb_per_s": float(m[5]), "lat_avg_ms": float(m[6]),
-                         "lat_p50_ms": int(m[8]), "lat_p95_ms": int(m[9]), "lat_p99_ms": int(m[10])})
+            runs[(int(m[1]), m[2])].append({"records": int(m[3]), "records_per_s": float(m[4]), "mb_per_s": float(m[5]),
+                                            "lat_avg_ms": float(m[6]), "lat_p50_ms": int(m[8]),
+                                            "lat_p95_ms": int(m[9]), "lat_p99_ms": int(m[10])})
+    for (p, acks), lst in sorted(runs.items()):
+        rec = {"part": "1_throughput", "config": f"partitions={p} acks={acks}", "reps": len(lst),
+               "records": lst[0]["records"]}
+        for k in ("records_per_s", "mb_per_s", "lat_avg_ms", "lat_p50_ms", "lat_p95_ms", "lat_p99_ms"):
+            rec[k] = round(statistics.median(x[k] for x in lst), 2)
+        rec["mb_per_s_min_max"] = f"{min(x['mb_per_s'] for x in lst)} / {max(x['mb_per_s'] for x in lst)}"
+        rows.append(rec)
 
 
 def durability(rows):
@@ -97,9 +108,11 @@ def group(rows):
 
 
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     rows: list[dict] = []
     throughput(rows), durability(rows), group(rows)
-    fields = ["part", "config", "records", "records_per_s", "mb_per_s", "lat_avg_ms", "lat_p50_ms", "lat_p95_ms",
+    fields = ["part", "config", "reps", "records", "records_per_s", "mb_per_s", "mb_per_s_min_max", "lat_avg_ms", "lat_p50_ms", "lat_p95_ms",
               "lat_p99_ms", "acked", "send_errors", "in_topic", "lost_acked", "duplicates", "unacked_but_written",
               "assignments", "rebalance_pause_ms"]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

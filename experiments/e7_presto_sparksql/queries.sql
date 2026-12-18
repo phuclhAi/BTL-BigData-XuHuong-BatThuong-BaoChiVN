@@ -47,7 +47,7 @@ ORDER BY articles DESC, t.source;
 -- Q7 | tra cứu | Tìm một bài theo article_id, không biết tháng: quét cột article_id của mọi file
 SELECT article_id, source, title, published_date
 FROM news.articles
-WHERE article_id = '92fc0240a5aca1eefb5798fbcb5580d7f825edec';
+WHERE article_id = '015dbfc29d78df6004bf8c190088d542b60091e2';
 
 -- Q8 | tra cứu | Chuỗi thời gian một từ khóa trong tháng (view term_hourly_all, file sắp theo term): bỏ qua row group
 SELECT hour, n_articles, n_sources

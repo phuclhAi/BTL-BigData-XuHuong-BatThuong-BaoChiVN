@@ -23,11 +23,13 @@ SELECT count(*) AS n, sum(n_articles) AS articles
 FROM hive.news.term_hourly_all
 WHERE published_month = '2026-12';
 
--- QF1 | liên nguồn | Một truy vấn, hai kho: đợt bùng phát ngày 18/12 (Cassandra) x top TF-IDF của bài (Hive)
-SELECT b.term, b.zscore, count(DISTINCT t.article_id) AS articles, count(DISTINCT t.source) AS sources
-FROM cassandra.news.bursts b
-JOIN hive.news.tfidf t ON t.term = b.term AND t.published_date = b.day
-WHERE b.day = DATE '2026-12-18' AND b.layer = 'batch' AND t.published_month = '2026-12'
-GROUP BY b.term, b.zscore
+-- QF1 | liên nguồn | Một truy vấn, hai kho: đợt bùng phát 18/12 (Hive) x baseline theo giờ của từ đó (Cassandra)
+-- Baseline lấy từ term_baseline_e8 (tính tới 17/12, trước sự kiện). Không dùng cassandra.news.bursts vì connector
+-- Cassandra của Presto 0.289 không có codec cho kiểu `date` (cột khóa `day`).
+SELECT b.term, b.peak_hour, b.n_articles, round(b.zscore, 2) AS z,
+       round(coalesce(c.mean_p, 0) * 1000, 3) AS baseline_per_1000, c.days
+FROM hive.news.bursts b
+LEFT JOIN cassandra.news.term_baseline_e8 c ON c.term = b.term AND c.hod = hour(b.peak_hour)
+WHERE b.published_month = '2026-12' AND b.day = DATE '2026-12-18'
 ORDER BY b.zscore DESC, b.term
 LIMIT 15;

@@ -36,6 +36,29 @@ $DC exec -T cassandra1 cqlsh -e "SELECT hour, n_articles, n_sources FROM news.te
 $DC exec -T cassandra-client python3 /opt/serving/merge_view.py bão --from 2026-12-17 --to 2026-12-19
 ```
 
+**Thử phần ghép (19/12/2026).**
+- Batch thật đã phủ hết đoạn phát lại của E8, nên dùng `--watermark` để giả lập "batch mới chạy tới 18:00 17/12".
+- `--compare` in thêm số bài batch ở các giờ lấy từ realtime view.
+
+```text
+$ merge_view.py kỷ_niệm --from 2026-12-17T12:00 --to 2026-12-18T12:00 --watermark 2026-12-17T18:00 --compare
+batch_watermark = 2026-12-17 18:00 (giờ VN)
+2026-12-17 16:00     5 bài   5 báo  [batch]
+2026-12-17 17:00     1 bài   1 báo  [batch]
+2026-12-17 18:00     4 bài   2 báo  [realtime]   batch:    4 bài
+...
+2026-12-18 09:00     5 bài   5 báo  [realtime]   batch:    5 bài
+2026-12-18 10:00     3 bài   3 báo  [realtime]   batch:    9 bài
+2026-12-18 11:00     2 bài   2 báo  [realtime]   batch:    4 bài
+16 giờ có bài: 6 từ batch view, 10 từ realtime view
+```
+
+- Realtime khớp batch ở mọi giờ trừ 2 giờ cuối.
+- Bản phát lại dừng ở 12:00, nên bài đăng lúc 10–11 giờ mà crawler lấy về sau 12:00 chưa có trong realtime view.
+  Đây đúng là tình huống khi chạy trực tiếp: realtime view thiếu phần bài còn đang trễ.
+- Lần chạy batch kế tiếp đẩy `batch_watermark` qua các giờ này, nên truy vấn chuyển sang số đủ của batch. Phần
+  realtime cũ tự hết hạn sau 3 ngày nhờ TTL.
+
 Thực nghiệm mức nhất quán và tắt node: [E5](../../experiments/e5_cassandra_cap/). Presto đọc Cassandra:
 [E7](../../experiments/e7_presto_sparksql/).
 

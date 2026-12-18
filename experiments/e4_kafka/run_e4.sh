@@ -44,12 +44,14 @@ echo "broker sẵn sàng: $n"
 if [[ " $PARTS " == *" 1 "* ]]; then
   echo "=== $(date '+%H:%M:%S') phần 1: thông lượng"
   : > "$RUNS/throughput.log"
-  for p in 1 3 6; do
-    create "tp$p" "$p"
-    for acks in 0 1 all; do
-      line=$($K/kafka-producer-perf-test.sh --topic "tp$p" --num-records 20000 --record-size 10240 --throughput -1 \
-          --producer-props bootstrap.servers=$BS acks=$acks linger.ms=10 batch.size=262144 2>/dev/null | tail -1)
-      echo "partitions=$p acks=$acks | $line" | tee -a "$RUNS/throughput.log"
+  for r in $(seq 1 "${REPS:-3}"); do         # lặp cả lưới; lượt 1 chịu JVM còn lạnh -> lấy trung vị các lượt
+    for p in 1 3 6; do
+      create "tp$p" "$p"
+      for acks in 0 1 all; do
+        line=$($K/kafka-producer-perf-test.sh --topic "tp$p" --num-records 20000 --record-size 10240 --throughput -1 \
+            --producer-props bootstrap.servers=$BS acks=$acks linger.ms=10 batch.size=262144 2>/dev/null | tail -1)
+        echo "rep=$r partitions=$p acks=$acks | $line" | tee -a "$RUNS/throughput.log"
+      done
     done
   done
 fi
