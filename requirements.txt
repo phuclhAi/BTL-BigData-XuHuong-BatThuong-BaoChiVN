@@ -12,3 +12,4 @@ jupyter
 pytest>=8.0
 # Serving layer
 cassandra-driver>=3.29
+impyla>=0.19   # scripts/impala_sql.py (Impala HiveServer2)

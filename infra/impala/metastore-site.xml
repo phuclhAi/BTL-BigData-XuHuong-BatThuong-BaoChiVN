@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hive Metastore 4 riêng cho Impala (xem infra/docker-compose.yml). -->
+<configuration>
+  <!-- CSDL của metastore: Derby nhúng, nằm trên volume (một tiến trình metastore duy nhất truy cập) -->
+  <property><name>javax.jdo.option.ConnectionURL</name>
+    <value>jdbc:derby:;databaseName=/opt/hive/data/metastore_db;create=true</value></property>
+  <property><name>javax.jdo.option.ConnectionDriverName</name><value>org.apache.derby.jdbc.EmbeddedDriver</value></property>
+  <property><name>metastore.warehouse.dir</name><value>hdfs://namenode:8020/news/hive/warehouse</value></property>
+  <property><name>hive.metastore.schema.verification</name><value>true</value></property>
+  <property><name>metastore.metastore.event.db.notification.api.auth</name><value>false</value></property>
+  <!-- Impala catalogd cần lắng nghe sự kiện metastore -->
+  <property><name>hive.metastore.dml.events</name><value>true</value></property>
+</configuration>

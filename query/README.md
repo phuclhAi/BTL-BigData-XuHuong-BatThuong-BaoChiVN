@@ -8,7 +8,7 @@ Parquet trên HDFS theo metadata đó. Bảng là EXTERNAL: xóa bảng không x
 | `hive/01_create_tables.sql` | Schema `hive.news`, bảng `news.articles` trên vùng clean, phân vùng `published_month` |
 | `hive/02_sync_partitions.sql` | Đồng bộ phân vùng sau mỗi lần chạy `02_clean.py` |
 | `presto/01_kiem_tra_du_lieu.sql` | Truy vấn mẫu: số bài theo ngày × báo, tỷ trọng chuyên mục, độ trễ thu thập, bài bị sửa, từ khóa theo ngày |
-| `impala/` | Cùng bộ truy vấn chạy trên Impala để so sánh (E7); mức tối thiểu |
+| `impala/` | DDL cho Impala. **Chưa chạy được**: Impala không tương thích Hive Metastore bản Apache, xem [docs/thu-cai-impala.md](../docs/thu-cai-impala.md) |
 
 ```bash
 bash scripts/presto.sh --file /opt/query/hive/01_create_tables.sql     # một lần

@@ -47,6 +47,11 @@ Ghi chú cấu hình:
   - Timestamp INT96 của Spark lưu theo UTC; container đặt `TZ=Asia/Ho_Chi_Minh` để hiển thị theo giờ Việt Nam.
   - Chạy truy vấn bằng `bash scripts/presto.sh --execute "..."`.
 
+- Impala (profile `impala`, không bật mặc định): khởi động được nhưng không đọc được bảng, vì không tương
+  thích API với Hive Metastore bản Apache. Chi tiết: [docs/thu-cai-impala.md](../docs/thu-cai-impala.md).
+- Mạng Docker đặt tên `news-bigdata-net` (không có `_`). Hive client tra ngược DNS ra `<container>.<mạng>`
+  rồi dựng URI thrift, và `_` làm URI không hợp lệ.
+
 ## Cấu hình Spark
 
 `spark/spark-defaults.conf` được gắn vào cả spark-master và spark-worker:

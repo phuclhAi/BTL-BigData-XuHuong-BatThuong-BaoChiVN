@@ -28,6 +28,6 @@ while read -r day time path; do
   final="$dir/${base#_}"; final="${final%.tmp}"
   echo "mồ côi (${age} phút): $path -> $final"
   [[ "${DRY_RUN:-0}" == 1 ]] && continue
-  $NN hdfs debug recoverLease -path "$path" -retries 5 >/dev/null
-  $NN hdfs dfs -mv "$path" "$final"
+  $NN hdfs debug recoverLease -path "$path" -retries 5 </dev/null >/dev/null   # </dev/null: exec -T sẽ đọc mất danh sách của vòng while
+  $NN hdfs dfs -mv "$path" "$final" </dev/null
 done

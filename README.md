@@ -52,7 +52,7 @@ Cách chạy crawler: xem [ingestion/news-crawler/README.md](ingestion/news-craw
 
 - [ ] Gửi đề xuất bản 2 cho giảng viên; hỏi lại ý comment `?` ở mục 1
 - [x] Tuần 1–2: dựng cụm; crawler ghi vào Kafka; Flume Kafka → HDFS; phân tích dữ liệu đầu vào lần 1 (còn: thử cài Impala)
-- [ ] Tuần 3–4: nạp dữ liệu crawl ngược ⏳; compaction ✅ (archive Parquet zstd), làm sạch ✅, phân vùng ✅; E1 ✅, E2 ✅; Hive Metastore ✅ + Presto ✅ + Impala; E3
+- [ ] Tuần 3–4: nạp dữ liệu crawl ngược ⏳; compaction ✅ (archive Parquet zstd), làm sạch ✅, phân vùng ✅; E1 ✅, E2 ✅; Hive Metastore ✅ + Presto ✅ + Impala ❌ ([lý do](docs/thu-cai-impala.md)); E3
 - [ ] Tuần 5–6: tách từ, TF-IDF bằng MapReduce và Spark; `term_hourly`; Cassandra; Elasticsearch; E5, E6, E9
 - [ ] Tuần 7–8: speed layer, burst z-score, `alerts`; hợp nhất view; E4, E7, E8
 - [ ] Tuần 9–10: Kibana, Tableau; đánh giá bùng phát; báo cáo, demo
