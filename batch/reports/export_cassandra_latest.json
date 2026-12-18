@@ -1,0 +1,11 @@
+{
+  "generated_at": "2026-12-18T17:57:11+07:00",
+  "months": "all",
+  "term_hourly_rows": 1359923,
+  "term_hourly_seconds": 365.7,
+  "top_terms_rows": 17536,
+  "top_terms_seconds": 2.8,
+  "watermark": "2026-12-18 09:00:00",
+  "rows_per_second": 3719,
+  "seconds": 409.6
+}
