@@ -1,0 +1,42 @@
+{
+  "index_patterns": ["articles-*"],
+  "priority": 100,
+  "template": {
+    "settings": {
+      "number_of_shards": 3,
+      "number_of_replicas": 0,
+      "refresh_interval": "1s",
+      "codec": "best_compression",
+      "analysis": {
+        "analyzer": {
+          "vi_tokens": {"type": "custom", "tokenizer": "whitespace", "filter": ["lowercase"]},
+          "vi_text": {"type": "custom", "tokenizer": "standard", "filter": ["lowercase", "asciifolding_keep"]}
+        },
+        "filter": {
+          "asciifolding_keep": {"type": "asciifolding", "preserve_original": true}
+        }
+      }
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "article_id":   {"type": "keyword"},
+        "source":       {"type": "keyword"},
+        "category":     {"type": "keyword"},
+        "category_raw": {"type": "keyword"},
+        "url":          {"type": "keyword", "index": false},
+        "author":       {"type": "keyword"},
+        "tags":         {"type": "keyword"},
+        "title":        {"type": "text", "analyzer": "vi_text"},
+        "sapo":         {"type": "text", "analyzer": "vi_text"},
+        "content":      {"type": "text", "analyzer": "vi_text"},
+        "tokens":       {"type": "text", "analyzer": "vi_tokens", "norms": false},
+        "n_tokens":     {"type": "integer"},
+        "word_count":   {"type": "integer"},
+        "version_no":   {"type": "integer"},
+        "published_ts": {"type": "date"},
+        "crawled_at":   {"type": "date"}
+      }
+    }
+  }
+}

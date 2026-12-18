@@ -47,7 +47,7 @@ def main() -> None:
     spark = (SparkSession.builder.appName("08-export-cassandra")
              .config("spark.cassandra.connection.host", args.host)
              .config("spark.cassandra.output.consistency.level", "LOCAL_QUORUM")
-             .config("spark.cassandra.output.concurrent.writes", "16")
+             .config("spark.cassandra.output.concurrent.writes", "4")      # 16 làm cụm 3 node trên 1 máy timeout
              .getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     t0 = time.perf_counter()
