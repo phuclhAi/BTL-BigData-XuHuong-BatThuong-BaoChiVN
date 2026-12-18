@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-12-18T15:46:10+07:00",
+  "mode": "exact",
+  "cache": true,
+  "top_k": 20,
+  "output_root": "/news",
+  "n_docs": 42125,
+  "seconds_tfidf": 93.0,
+  "seconds_views": 16.7,
+  "rows_tfidf": 839779,
+  "vocabulary": 133835,
+  "output_mb": 12.4,
+  "sample_top_terms": {
+    "000788f506464a582a3572cd6707dab221bbf60d": [
+      "kim_anh",
+      "nhật",
+      "mẹ",
+      "con",
+      "vai",
+      "phú",
+      "đón_nhận",
+      "bé"
+    ],
+    "000e87c9ccac364eb745db889ddefa468b2bce76": [
+      "tên",
+      "nhân_vật",
+      "hugh_thompson",
+      "raymond_aubrac",
+      "cuba",
+      "fidel_castro",
+      "lịch_sử",
+      "đường"
+    ],
+    "000f0370e95c8e5b2827f9e3104bae76b8200a26": [
+      "ếch",
+      "watson",
+      "thanh_bảo",
+      "giây",
+      "kình_ngư",
+      "bơi",
+      "100m",
+      "50m"
+    ]
+  },
+  "seconds_total": 120.6,
+  "shuffle_write_mb": 1362.1,
+  "shuffle_read_mb": 1355.4,
+  "stages": 29
+}

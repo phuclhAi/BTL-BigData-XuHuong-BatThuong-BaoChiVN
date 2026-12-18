@@ -1,0 +1,110 @@
+{
+  "generated_at": "2026-12-18T15:49:08+07:00",
+  "min_articles": 3,
+  "terms_kept": 14736,
+  "outputs": {
+    "term_hourly": {
+      "rows": 784887,
+      "files": 3,
+      "mb": 2.88
+    },
+    "term_hourly_all": {
+      "rows": 575036,
+      "files": 3,
+      "mb": 2.19
+    }
+  },
+  "seconds": 46.3,
+  "top_term_hours": [
+    {
+      "term": "việt_nam",
+      "hour": "2026-12-09 14:00",
+      "n_articles": 45,
+      "n_sources": 8
+    },
+    {
+      "term": "việt_nam",
+      "hour": "2026-12-11 18:00",
+      "n_articles": 39,
+      "n_sources": 8
+    },
+    {
+      "term": "việt_nam",
+      "hour": "2026-12-17 16:00",
+      "n_articles": 39,
+      "n_sources": 10
+    },
+    {
+      "term": "việt_nam",
+      "hour": "2026-12-10 17:00",
+      "n_articles": 37,
+      "n_sources": 8
+    },
+    {
+      "term": "việt_nam",
+      "hour": "2026-12-10 18:00",
+      "n_articles": 35,
+      "n_sources": 8
+    },
+    {
+      "term": "việt_nam",
+      "hour": "2026-12-08 10:00",
+      "n_articles": 35,
+      "n_sources": 8
+    },
+    {
+      "term": "việt_nam",
+      "hour": "2026-12-09 17:00",
+      "n_articles": 34,
+      "n_sources": 7
+    },
+    {
+      "term": "việt_nam",
+      "hour": "2026-12-10 14:00",
+      "n_articles": 34,
+      "n_sources": 8
+    },
+    {
+      "term": "việt_nam",
+      "hour": "2026-12-09 16:00",
+      "n_articles": 34,
+      "n_sources": 8
+    },
+    {
+      "term": "tp_hcm",
+      "hour": "2026-12-17 15:00",
+      "n_articles": 33,
+      "n_sources": 9
+    },
+    {
+      "term": "việt_nam",
+      "hour": "2026-12-08 15:00",
+      "n_articles": 33,
+      "n_sources": 8
+    },
+    {
+      "term": "việt_nam",
+      "hour": "2026-12-10 20:00",
+      "n_articles": 33,
+      "n_sources": 8
+    },
+    {
+      "term": "việt_nam",
+      "hour": "2026-12-17 15:00",
+      "n_articles": 32,
+      "n_sources": 8
+    },
+    {
+      "term": "tp_hcm",
+      "hour": "2026-12-17 16:00",
+      "n_articles": 32,
+      "n_sources": 10
+    },
+    {
+      "term": "việt_nam",
+      "hour": "2026-12-10 16:00",
+      "n_articles": 32,
+      "n_sources": 8
+    }
+  ]
+}

@@ -116,6 +116,9 @@ def main() -> None:
 
     spark = (SparkSession.builder.appName("01-compact")
              .config("spark.sql.parquet.columnarReaderBatchSize", "256")   # html ~250 KB/dòng (E1)
+             # Mỗi task sort + ghi ~100 MB Parquet zstd (~1 GB HTML giải nén): 2 lõi/task -> 2 task song song
+             # thay vì 4, mỗi task có gấp đôi bộ nhớ thực thi (4 task cùng lúc từng OOM ở ngày 2026-12-17).
+             .config("spark.task.cpus", "2")
              .getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     fs = Hdfs(spark, args.hdfs)

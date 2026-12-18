@@ -58,6 +58,30 @@ services:
     volumes:
       - ../data/hdfs/datanode3:/data/datanode
 
+  # ---------- YARN (tùy chọn, profile "yarn"): chạy MapReduce cho TF-IDF (E6) ----------
+  #   docker compose --profile yarn up -d resourcemanager nodemanager
+  resourcemanager:
+    <<: *hadoop
+    hostname: resourcemanager
+    profiles: [yarn]
+    env_file: [./hadoop/hadoop.env, ./hadoop/yarn.env]
+    command: ["yarn", "resourcemanager"]
+    depends_on: [namenode]
+    ports:
+      - "8088:8088"     # YARN Web UI
+    volumes:
+      - ../:/opt/project:ro          # mapper/reducer Hadoop Streaming (batch/mapreduce/)
+
+  nodemanager:
+    <<: *hadoop
+    hostname: nodemanager
+    profiles: [yarn]
+    env_file: [./hadoop/hadoop.env, ./hadoop/yarn.env]
+    command: ["yarn", "nodemanager"]
+    depends_on: [resourcemanager]
+    ports:
+      - "8042:8042"
+
   # ------------------------------------------------------------------ Kafka (KRaft, không cần ZooKeeper)
   kafka:
     image: apache/kafka:3.9.1
@@ -108,7 +132,8 @@ services:
 
   # ------------------------------------------------------------------ Spark (standalone)
   spark-master:
-    image: apache/spark:3.5.6-python3
+    build: ./spark                      # apache/spark:3.5.6-python3 + pyvi, pandas, pyarrow
+    image: news-bigdata/spark:3.5.6-vi
     hostname: spark-master
     restart: unless-stopped
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
@@ -122,7 +147,7 @@ services:
       - ./spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
 
   spark-worker:
-    image: apache/spark:3.5.6-python3
+    image: news-bigdata/spark:3.5.6-vi
     hostname: spark-worker
     restart: unless-stopped
     depends_on: [spark-master]
@@ -235,8 +260,111 @@ services:
     volumes:
       - ./impala/conf:/opt/impala/conf:ro
 
+  # ------------------------------------------------------------------ Serving: Cassandra (profile "serving")
+  #   docker compose --profile serving up -d cassandra1 cassandra2 cassandra3
+  # 3 node, RF = 3 (đề xuất mục 6.3, E5). Node lần lượt khởi động (Cassandra không cho 2 node bootstrap cùng lúc).
+  # Heap 512 MB mỗi node: máy 16 GB chạy chung HDFS, Kafka, Spark.
+  cassandra1: &cassandra
+    image: cassandra:4.1
+    profiles: [serving]
+    hostname: cassandra1
+    environment:
+      CASSANDRA_CLUSTER_NAME: news
+      CASSANDRA_SEEDS: cassandra1
+      CASSANDRA_DC: dc1
+      CASSANDRA_RACK: rack1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      CASSANDRA_NUM_TOKENS: 16
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+      TZ: Asia/Ho_Chi_Minh
+    healthcheck:
+      # node này đã ở trạng thái UN (Up/Normal) trong vòng
+      test: ["CMD-SHELL", "nodetool status 2>/dev/null | grep UN | grep -q \"$$(hostname -i)\""]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 60s
+    volumes:
+      - cassandra1:/var/lib/cassandra
+      - ../serving/cassandra:/opt/serving:ro
+    restart: unless-stopped
+
+  cassandra2:
+    <<: *cassandra
+    hostname: cassandra2
+    depends_on:
+      cassandra1: {condition: service_healthy}
+    volumes:
+      - cassandra2:/var/lib/cassandra
+      - ../serving/cassandra:/opt/serving:ro
+
+  cassandra3:
+    <<: *cassandra
+    hostname: cassandra3
+    depends_on:
+      cassandra2: {condition: service_healthy}
+    volumes:
+      - cassandra3:/var/lib/cassandra
+      - ../serving/cassandra:/opt/serving:ro
+
+  # Client cho E5: cùng image (có Python 3 + cassandra-driver của cqlsh), không chạy Cassandra -> tắt node nào cũng được.
+  cassandra-client:
+    image: cassandra:4.1
+    profiles: [serving]
+    entrypoint: ["sleep", "infinity"]
+    environment:
+      PYTHONPATH: /opt/cassandra/lib/cassandra-driver-internal-only-3.25.0.zip:/opt/cassandra/lib/six-1.12.0-py2.py3-none-any.zip:/opt/cassandra/lib/geomet-0.1.0.zip:/opt/cassandra/lib/pure_sasl-0.6.2-py2-none-any.zip
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - ../serving/cassandra:/opt/serving:ro
+      - ../experiments:/opt/experiments
+
+  # ------------------------------------------------------------------ Serving: Elasticsearch (profile "serving")
+  # Kho bài viết + tìm toàn văn (đề xuất mục 6.3, E9). 1 node, heap 512 MB: replica không cấp phát được trên 1 node,
+  # nên index dùng 0 replica ở máy này (cấu hình chuẩn 1 replica khi có >= 2 node, xem serving/elasticsearch/).
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    profiles: [serving]
+    hostname: elasticsearch
+    environment:
+      discovery.type: single-node
+      cluster.name: news
+      xpack.security.enabled: "false"          # chỉ chạy cục bộ
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+      TZ: Asia/Ho_Chi_Minh
+    ulimits:
+      memlock: {soft: -1, hard: -1}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health | grep -qv '\"status\":\"red\"'"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch:/usr/share/elasticsearch/data
+    restart: unless-stopped
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.15.3
+    profiles: [kibana]
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      NODE_OPTIONS: "--max-old-space-size=512"
+      TZ: Asia/Ho_Chi_Minh
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+    ports:
+      - "5601:5601"
+
 volumes:
   namenode:
+  elasticsearch:
+  cassandra1:
+  cassandra2:
+  cassandra3:
   kafka:
   flume:
   hive-metastore:

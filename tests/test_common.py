@@ -65,3 +65,12 @@ def test_normalize_text():
 ])
 def test_normalize_tone_style(old, new):
     assert normalize_tone_style(old) == new
+
+
+def test_tokenize_vi():
+    from common.tokenize_vi import tokenize
+    toks = tokenize("Bão số 3 đổ bộ vào Quảng Ninh, Hải Phòng. Thủ tướng cho biết sẽ khắc phục; tăng 1,5%.")
+    assert "đổ_bộ" in toks and "quảng_ninh" in toks and "khắc_phục" in toks     # từ ghép
+    assert not {"vào", "cho", "biết", "sẽ", ",", ";", "3", "1,5"} & set(toks)     # từ dừng, dấu câu, số
+    assert tokenize("Văn hoá") == tokenize("Văn hóa")                              # kiểu bỏ dấu
+    assert tokenize(None) == [] and tokenize("") == []
