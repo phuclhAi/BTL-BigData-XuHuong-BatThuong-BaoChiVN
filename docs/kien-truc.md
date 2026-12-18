@@ -15,7 +15,7 @@ Tóm tắt từ [đề xuất bản 2](de-xuat/de-xuat-v2.md) (mục 5–7). Đ�
                                            └─► Structured Streaming ──► realtime view ──► Cassandra + Elasticsearch
                                                (cửa sổ trượt, z-score) ──► Kafka: alerts      │        (serving)
                                                                                               ▼
-                              Presto / Impala: SQL trên Hive (Parquet/HDFS) + Cassandra ──► Dashboard (Kibana, Tableau)
+                              Presto / Spark SQL: SQL trên Hive (Parquet/HDFS) + Cassandra ──► Dashboard (Kibana, Tableau)
 ```
 
 ## Trọng tâm
@@ -33,7 +33,7 @@ Phân tích dữ liệu đầu vào → tổ chức lưu trữ → xử lý. Ph�
 | Batch | MapReduce, Spark | `batch/` |
 | Speed | Spark Structured Streaming | `streaming/` |
 | Serving | Cassandra (chuỗi thời gian), Elasticsearch (kho bài viết) | `serving/` |
-| Truy vấn | Hive Metastore + Presto, Impala | `query/` |
+| Truy vấn | Hive Metastore + Presto, Spark SQL (thay Impala, [lý do](thu-cai-impala.md)) | `query/` |
 | Trực quan | Kibana, Tableau | `dashboard/` |
 | Phân tích dữ liệu đầu vào | Spark | `profiling/` |
 | Thực nghiệm E1–E9 | | `experiments/` |

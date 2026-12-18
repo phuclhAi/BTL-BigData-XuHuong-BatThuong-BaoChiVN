@@ -26,3 +26,6 @@ $DC exec -T cassandra1 cqlsh -e "SELECT hour, n_articles, n_sources FROM news.te
 ```
 
 Thực nghiệm mức nhất quán và tắt node: [E5](../../experiments/e5_cassandra_cap/).
+
+Lần đẩy đầu (18/12/2026): `term_hourly` 1.359.923 dòng trong 366 s (~3.700 dòng/s, RF = 3, LOCAL_QUORUM, 4 lệnh
+ghi song song), `top_terms` 17.536 dòng; watermark tới 16:00 ngày 18/12 (giờ VN). cqlsh hiển thị giờ theo UTC.

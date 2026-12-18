@@ -34,5 +34,7 @@ Vì vậy không có một phiên bản Hive Metastore chung cho cả Presto l�
   `query/impala/`, script `scripts/impala_sql.py`. Muốn thử lại: `docker compose --profile impala up -d`.
 - Chạy được Impala có lẽ cần cả bộ Cloudera (CDP / CDH) hoặc tự build Impala với Hive Apache. Việc này vượt
   quá phạm vi "mức tối thiểu".
-- Đề xuất thay thế cho E7: Presto so với **Spark SQL** trên cùng bảng Hive. Cả hai đều có trong bài giảng
-  (chương 4.6, chương 7), so cùng bộ truy vấn, có/không lọc phân vùng.
+- **Quyết định (18/12/2026):** đúng phương án dự phòng đã ghi trong bảng rủi ro của đề xuất, nhóm báo giảng viên
+  và thay Impala bằng **Spark SQL** ở E7: Presto so với Spark SQL trên cùng bảng Hive. Cả hai đều có trong bài
+  giảng (chương 4.6, chương 7), so cùng bộ truy vấn, có/không lọc phân vùng. Phần thử Impala giữ lại như một kết
+  quả: hệ sinh thái Hadoop có ràng buộc phiên bản chặt giữa các thành phần dùng chung metastore.

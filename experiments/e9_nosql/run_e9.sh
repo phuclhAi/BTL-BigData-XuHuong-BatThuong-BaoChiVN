@@ -7,7 +7,7 @@
 #
 #   bash experiments/e9_nosql/run_e9.sh        # từ thư mục gốc project (Git Bash)
 set -u
-export MSYS_NO_PATHCONV=1
+export MSYS_NO_PATHCONV=1 PYTHONIOENCODING=utf-8
 cd "$(dirname "$0")/../.."
 DC="docker compose -f infra/docker-compose.yml"
 DCS="$DC --profile serving"
@@ -15,7 +15,7 @@ CSV=experiments/results/e9_nosql.csv
 LOG=experiments/results/e9_nosql_$(date +%Y%m%d_%H%M%S).log
 RUN_AT=$(date +%Y-%m-%dT%H:%M:%S%z)
 PY=.venv/Scripts/python; [ -x "$PY" ] || PY=python3
-SUBMIT="timeout 3600 $DC exec -T spark-master /opt/spark/bin/spark-submit --conf spark.executor.memory=1536m"
+SUBMIT="timeout 3600 $DC exec -T spark-master /opt/spark/bin/spark-submit --conf spark.executor.memory=1536m --driver-memory 768m"
 mkdir -p experiments/results
 log() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$LOG"; }
 
@@ -33,24 +33,40 @@ with open(path, "a", newline="", encoding="utf-8") as f:
 PY
 }
 
-log "Dừng YARN / Presto / Hive Metastore (nhường RAM), bật Cassandra + Elasticsearch"
+# Máy này chỉ cho VM ~5-6 GB RAM thật (docs/su-co-2026-12-18.md): Spark không chạy cùng lúc với cả Cassandra
+# lẫn Elasticsearch. Trình tự: (1) nạp ES khi tắt Cassandra; (2) nạp Cassandra khi tắt ES và Flume
+# (Kafka giữ dữ liệu, Flume đọc tiếp theo offset); (3) đo dung lượng và truy vấn khi Spark rảnh.
+log "Dừng YARN / Presto / Hive Metastore / Cassandra (nhường RAM), bật Elasticsearch"
 $DC --profile yarn stop resourcemanager nodemanager presto hive-metastore >/dev/null 2>&1
-$DCS up -d cassandra1 cassandra2 cassandra3 cassandra-client elasticsearch 2>&1 | tail -1
-$DCS exec -T cassandra-client cqlsh cassandra1 -f /opt/serving/schema.cql </dev/null
-$DCS exec -T cassandra-client cqlsh cassandra1 -f /opt/experiments/e9_nosql/e9_schema.cql </dev/null
+$DCS stop cassandra-client cassandra3 cassandra2 cassandra1 >/dev/null 2>&1
+$DCS up -d --wait elasticsearch 2>&1 | tail -1
 bash serving/elasticsearch/setup.sh >/dev/null && log "Template ES đã tạo"
 
-log "Ghi vào Elasticsearch (09_index_es.py)"
+log "(1) Ghi vào Elasticsearch (09_index_es.py)"
 line=$($SUBMIT --packages org.elasticsearch:elasticsearch-spark-30_2.12:8.15.3 /opt/project/batch/spark/09_index_es.py \
        </dev/null 2>>"$LOG" | grep '^\[index_es\]' | sed 's/^\[index_es\] //')
 log "ES: $line"
-[ -n "$line" ] && csv elasticsearch write_docs_per_s "$(echo "$line" | "$PY" -c 'import json,sys; print(json.load(sys.stdin)["docs_per_second"])')"
+[ -n "$line" ] && csv elasticsearch write_docs_per_s "$(echo "$line" | "$PY" -c 'import json,sys; print(json.load(sys.stdin)["docs_per_second"])')" "1 node, 0 replica, refresh 1s"
 
+log "(2) Tắt Elasticsearch và Flume, bật Cassandra"
+$DCS stop elasticsearch flume >/dev/null 2>&1
+$DCS up -d cassandra1 cassandra2 cassandra3 cassandra-client 2>&1 | tail -1
+for _ in $(seq 1 60); do
+  [ "$($DCS exec -T cassandra1 nodetool status 2>/dev/null </dev/null | grep -c '^UN')" = 3 ] && break; sleep 10
+done
+$DCS exec -T cassandra-client cqlsh cassandra1 -f /opt/serving/schema.cql </dev/null 2>/dev/null
+$DCS exec -T cassandra-client cqlsh cassandra1 -f /opt/experiments/e9_nosql/e9_schema.cql </dev/null 2>/dev/null
+log "Đẩy batch view sang Cassandra (08_export_cassandra.py, không thuộc phép đo E9)"
+$SUBMIT --conf spark.executor.memory=1g --packages com.datastax.spark:spark-cassandra-connector_2.12:3.5.1 \
+    /opt/project/batch/spark/08_export_cassandra.py </dev/null 2>>"$LOG" | grep '^\[export_cassandra\]' | tee -a "$LOG" | cut -c1-300
 log "Ghi vào Cassandra (load_cassandra.py)"
-line=$($SUBMIT --packages com.datastax.spark:spark-cassandra-connector_2.12:3.5.1 \
+line=$($SUBMIT --conf spark.executor.memory=1g --packages com.datastax.spark:spark-cassandra-connector_2.12:3.5.1 \
        /opt/project/experiments/e9_nosql/load_cassandra.py </dev/null 2>>"$LOG" | grep '^\[e9_load\]' | sed 's/^\[e9_load\] //')
 log "Cassandra: $line"
-[ -n "$line" ] && csv cassandra write_docs_per_s "$(echo "$line" | "$PY" -c 'import json,sys; print(json.load(sys.stdin)["articles_by_id"]["rows_per_second"])')" "articles_by_id, RF=3, LOCAL_QUORUM"
+[ -n "$line" ] && csv cassandra write_docs_per_s "$(echo "$line" | "$PY" -c 'import json,sys; print(json.load(sys.stdin)["articles_by_id"]["rows_per_second"])')" "articles_by_id, RF=3, LOCAL_QUORUM, 4 ghi song song"
+
+log "(3) Bật lại Elasticsearch (Spark rảnh, Flume vẫn tắt)"
+$DCS up -d --wait elasticsearch 2>&1 | tail -1
 
 log "Dung lượng"
 curl -s -XPOST 'localhost:9200/articles-*/_refresh' >/dev/null; curl -s -XPOST 'localhost:9200/articles-*/_flush' >/dev/null
@@ -79,4 +95,6 @@ $DCS exec -T cassandra-client python3 /opt/experiments/e9_nosql/e9_queries.py </
     csv "$sys" "${q}_p50_ms" "$p50"; csv "$sys" "${q}_p95_ms" "$p95"
     echo "  $sys $q p50=$p50 ms p95=$p95 ms" | tee -a "$LOG"
   done
+log "Bật lại Flume"
+$DC start flume >/dev/null 2>&1
 log "Xong. CSV: $CSV"

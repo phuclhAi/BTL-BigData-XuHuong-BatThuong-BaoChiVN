@@ -11,6 +11,6 @@ Mỗi thực nghiệm một thư mục con (`e1_file_format/`, ...) gồm script
 | E4 | Kafka: partition, `acks`, tắt broker, consumer group | 5 |
 | E5 | Cassandra: mức nhất quán ONE / QUORUM / ALL, tắt node | 4.2, 4.3 |
 | E6 | TF-IDF: MapReduce và Spark, combiner, cache | 6, 7 |
-| E7 | Presto và Impala: cùng truy vấn, lọc phân vùng; Presto đọc Hive và Cassandra | 2, 4.6 |
+| E7 | Presto và Spark SQL (thay Impala): cùng truy vấn, lọc phân vùng; Presto đọc Hive và Cassandra | 2, 4.6, 7 |
 | E8 | Speed layer: watermark, trigger, phát lại ×100 | 8 |
 | E9 | Cassandra (column-family) và Elasticsearch (document) trên cùng dữ liệu | 4.1 |

@@ -243,6 +243,9 @@ Mô hình dữ liệu thiết kế theo truy vấn (query-first):
 
 ### 6.4. Truy vấn SQL: Hive Metastore, Presto, Impala
 
+> **Điều chỉnh khi triển khai (18/12/2026):** Impala không chạy được với Hive Metastore bản Apache
+> (`docs/thu-cai-impala.md`). Theo phương án dự phòng ở mục rủi ro, E7 so sánh Presto với Spark SQL.
+
 Các vùng Parquet trên HDFS được khai báo thành bảng external trong Hive Metastore. Presto (chương 4.6) dùng
 connector Hive và connector Cassandra để truy vấn cả hai nơi bằng một câu SQL, tận dụng *partition pruning* và
 *predicate pushdown*. Impala dùng chung Hive Metastore, chạy cùng bộ truy vấn để so sánh với Presto (E7). Tableau
@@ -307,7 +310,7 @@ Tác động của phân tích tới tổ chức lưu trữ:
 | E4 | Kafka | Số partition; `acks=0/1/all`; tắt 1 broker; thêm consumer vào nhóm | Thông lượng; mất/trùng bản ghi; phân chia lại partition | 5 |
 | E5 | Cassandra và CAP | Mức nhất quán ONE / QUORUM / ALL; tắt 1 node | Độ trễ đọc/ghi; thao tác nào còn thành công | 4.2, 4.3 |
 | E6 | MapReduce và Spark | Cùng phép TF-IDF; có/không combiner; có/không cache | Thời gian chạy, dữ liệu shuffle | 6, 7 |
-| E7 | Presto và Impala | Cùng bộ truy vấn trên bảng Hive; có/không lọc phân vùng; Presto đọc Hive vs Cassandra | Thời gian truy vấn, số split đọc | 2, 4.6 |
+| E7 | Presto và Impala → **Spark SQL** (điều chỉnh 18/12, xem `docs/thu-cai-impala.md`) | Cùng bộ truy vấn trên bảng Hive; có/không lọc phân vùng; Presto đọc Hive vs Cassandra | Thời gian truy vấn, số split đọc | 2, 4.6 |
 | E8 | Speed layer | Watermark; khoảng trigger; phát lại ×100 | Độ trễ từ lúc đăng tới lúc cảnh báo; số bài trễ bị bỏ | 8 |
 | E9 | Hai loại NoSQL | Cassandra (column-family) vs Elasticsearch (document) trên cùng dữ liệu | Tốc độ ghi; độ trễ đọc theo khóa, theo khoảng thời gian, tìm toàn văn; dung lượng | 4.1 |
 

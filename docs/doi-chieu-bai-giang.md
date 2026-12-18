@@ -13,7 +13,7 @@ nghiệm, số đo, ảnh chụp) để đưa vào báo cáo. Mã thực nghiệ
 | 4.1. NoSQL | Key-value, column-family, document, graph; Cassandra, HBase, MongoDB | Hai loại NoSQL ở serving: column-family (Cassandra) cho chuỗi thời gian, document (Elasticsearch) cho kho bài viết; mô hình dữ liệu theo truy vấn | E9; schema CQL, mapping Elasticsearch | `serving/` |
 | 4.2. CAP | Sharding, nhân bản, 2PC, CAP, BASE, nhất quán cuối cùng | Chọn AP cho serving layer (Cassandra; Elasticsearch có độ trễ refresh); nhất quán cuối cùng giữa batch view và realtime view | E5 | `serving/cassandra/`, `experiments/` |
 | 4.3. DynamoDB | Consistent hashing, virtual node, N/R/W quorum, hinted handoff, Merkle tree, vector clock, gossip | Cassandra dùng đúng các kỹ thuật này: RF = 3, chỉnh mức nhất quán, tắt node thử | E5 | `serving/cassandra/`, `experiments/` |
-| 4.6. Presto | SQL trên nhiều nguồn qua connector; partition pruning, predicate pushdown | Presto + connector Hive (Parquet/HDFS) và Cassandra; Impala chạy cùng truy vấn để so sánh | E7 | `query/` |
+| 4.6. Presto | SQL trên nhiều nguồn qua connector; partition pruning, predicate pushdown | Presto + connector Hive (Parquet/HDFS) và Cassandra; Spark SQL chạy cùng truy vấn để so sánh (thay Impala) | E7 | `query/` |
 | 5. Kafka | Topic, partition, replication/ISR, retention, consumer group, at-least-once / exactly-once | Topic `raw_articles` (khóa `article_id`), `alerts`; 2 nhóm tiêu thụ độc lập; `acks=all` | E4 | `ingestion/kafka_producer/`, `infra/` |
 | 6. MapReduce | Map / shuffle / reduce, combiner, partitioner; **TF-IDF bằng chuỗi job** | TF-IDF và đếm từ khóa bằng MapReduce | E6 | `batch/mapreduce/` |
 | 7. Spark | RDD, DataFrame, lazy evaluation, DAG, cache, lineage; so với MapReduce | Làm sạch, compaction, khử trùng lặp, TF-IDF, xu hướng, burst | E6 | `batch/spark/` |
@@ -28,5 +28,5 @@ Theo góp ý "không nặng kỹ thuật phân tích / ML" và để bám nội 
 - Không làm topic modeling (LDA), phân cụm sự kiện (KMeans), embedding (PhoBERT), phân tích cảm xúc.
 - Không dùng Matlab, Radoop (thuộc phần phân tích, không phải trọng tâm).
 - Elasticsearch, Flume, Impala, Kibana, Tableau không có chương riêng trong bài giảng nhưng có trong bản đề xuất 1 và
-  giảng viên không yêu cầu bỏ, nên giữ lại. Elasticsearch và Flume gắn với lưu trữ (E2, E9); Impala ở mức tối
-  thiểu để so sánh với Presto (E7).
+  giảng viên không yêu cầu bỏ, nên giữ lại. Elasticsearch và Flume gắn với lưu trữ (E2, E9). Impala đã thử cài nhưng không
+  chạy được với Hive Metastore bản Apache ([chi tiết](thu-cai-impala.md)), nên E7 so Presto với Spark SQL.

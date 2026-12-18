@@ -25,13 +25,13 @@ dùng TF-IDF + thống kê (z-score), không nặng học máy.
 | [ingestion/news-crawler/](ingestion/news-crawler/) | Crawler báo điện tử (git submodule từ [VietCH57/news-crawler](https://github.com/VietCH57/news-crawler)) |
 | [ingestion/kafka_producer/](ingestion/kafka_producer/) | `KafkaSink` đẩy bản ghi vào Kafka; phát lại dữ liệu lịch sử |
 | [ingestion/flume/](ingestion/flume/) | Agent Flume: Kafka → HDFS landing |
-| [infra/](infra/) | Docker Compose cho cụm 3 node: HDFS/YARN, Kafka, Flume, Spark, Hive Metastore, Presto, Impala, Cassandra, Elasticsearch |
+| [infra/](infra/) | Docker Compose cho cụm 3 node: HDFS/YARN, Kafka, Flume, Spark, Hive Metastore, Presto, Cassandra, Elasticsearch (Impala: đã thử, không chạy được) |
 | [profiling/](profiling/) | Phân tích dữ liệu đầu vào (volume, velocity, variety, chất lượng, trùng lặp) |
 | [common/](common/) | Code dùng chung: schema bản ghi, tách từ tiếng Việt, stopwords |
 | [batch/](batch/) | Batch layer: compaction, làm sạch, khử trùng lặp, TF-IDF (MapReduce + Spark), xu hướng, burst |
 | [streaming/](streaming/) | Speed layer (Spark Structured Streaming) |
 | [serving/](serving/) | Serving layer: Cassandra (chuỗi thời gian) và Elasticsearch (kho bài viết) |
-| [query/](query/) | Bảng Hive external, Presto, Impala |
+| [query/](query/) | Bảng Hive external, Presto, Spark SQL |
 | [dashboard/](dashboard/) | Kibana (thời gian thực), Tableau (lịch sử) |
 | [experiments/](experiments/) | Thực nghiệm lưu trữ và xử lý E1–E9 |
 | [alerting/](alerting/) | Cảnh báo bùng phát (tùy chọn) |
@@ -53,8 +53,8 @@ Cách chạy crawler: xem [ingestion/news-crawler/README.md](ingestion/news-craw
 - [ ] Gửi đề xuất bản 2 cho giảng viên; hỏi lại ý comment `?` ở mục 1
 - [x] Tuần 1–2: dựng cụm; crawler ghi vào Kafka; Flume Kafka → HDFS; phân tích dữ liệu đầu vào lần 1 (còn: thử cài Impala)
 - [ ] Tuần 3–4: nạp dữ liệu crawl ngược ⏳; compaction ✅ (archive Parquet zstd), làm sạch ✅, phân vùng ✅; E1 ✅, E2 ✅; Hive Metastore ✅ + Presto ✅ + Impala ❌ ([lý do](docs/thu-cai-impala.md)); E3 ✅
-- [ ] Tuần 5–6: tách từ ✅; TF-IDF bằng MapReduce và Spark ✅; `term_hourly` ✅; Cassandra 3 node ✅ (đẩy batch view ⏳); Elasticsearch ⏳; E5 ✅, E6 ✅, E9 ⏳ (script đã có, chờ đủ RAM, xem [sự cố 18/12](docs/su-co-2026-12-18.md))
-- [ ] Tuần 7–8: speed layer, burst z-score, `alerts`; hợp nhất view; E4, E7, E8
+- [x] Tuần 5–6: tách từ ✅; TF-IDF bằng MapReduce và Spark ✅; `term_hourly` ✅; Cassandra 3 node + batch view ✅; Elasticsearch ✅; E5 ✅, E6 ✅, E9 ✅ (máy hết RAM 2 lần, xem [sự cố 18/12](docs/su-co-2026-12-18.md))
+- [ ] Tuần 7–8: speed layer, burst z-score, `alerts`; hợp nhất view; E4, E7 (Presto vs Spark SQL), E8
 - [ ] Tuần 9–10: Kibana, Tableau; đánh giá bùng phát; báo cáo, demo
 
 ## Nguồn dữ liệu và nguyên tắc

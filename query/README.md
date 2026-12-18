@@ -1,6 +1,6 @@
 # Truy vấn SQL
 
-Hive Metastore lưu metadata (bảng, cột, phân vùng, vị trí trên HDFS); Presto (và Impala, Spark) đọc thẳng file
+Hive Metastore lưu metadata (bảng, cột, phân vùng, vị trí trên HDFS); Presto (và Spark SQL) đọc thẳng file
 Parquet trên HDFS theo metadata đó. Bảng là EXTERNAL: xóa bảng không xóa dữ liệu, dữ liệu do batch layer quản lý.
 
 | Thư mục | Nội dung |

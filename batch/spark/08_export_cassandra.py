@@ -76,7 +76,7 @@ def main() -> None:
         [("term_hourly", wm + timedelta(hours=1) if wm else None, rep["term_hourly_rows"], datetime.now(VN))],
         "view_name string, watermark timestamp, rows long, updated_at timestamp")
     write(wm_df, "batch_watermark")
-    rep["watermark"] = str(wm + timedelta(hours=1)) if wm else None
+    rep["watermark"] = str(wm + timedelta(hours=1)) + " (giờ của tiến trình driver, UTC)" if wm else None
     rep["rows_per_second"] = round(rep["term_hourly_rows"] / max(rep["term_hourly_seconds"], 0.1))
     rep["seconds"] = round(time.perf_counter() - t0, 1)
 

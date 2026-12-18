@@ -1,0 +1,21 @@
+run_at,system,metric,value,note
+2026-12-18T17:53:05+0700,elasticsearch,write_docs_per_s,878,"1 node, 0 replica, refresh 1s"
+2026-12-18T17:53:05+0700,cassandra,write_docs_per_s,238,"articles_by_id, RF=3, LOCAL_QUORUM, 4 ghi song song"
+2026-12-18T17:53:05+0700,elasticsearch,store_mb_primary,250,"docs=42125, best_compression"
+2026-12-18T17:53:05+0700,cassandra,store_mb_per_replica,256,2 bảng; tổng 3 node = 770 MB
+2026-12-18T17:53:05+0700,cassandra,Q1_key_p50_ms,7.36,
+2026-12-18T17:53:05+0700,cassandra,Q1_key_p95_ms,17.69,
+2026-12-18T17:53:05+0700,elasticsearch,Q1_key_p50_ms,3.61,
+2026-12-18T17:53:05+0700,elasticsearch,Q1_key_p95_ms,11.97,
+2026-12-18T17:53:05+0700,cassandra,Q2_range_p50_ms,5.15,
+2026-12-18T17:53:05+0700,cassandra,Q2_range_p95_ms,7.89,
+2026-12-18T17:53:05+0700,elasticsearch,Q2_range_p50_ms,40.3,
+2026-12-18T17:53:05+0700,elasticsearch,Q2_range_p95_ms,75.38,
+2026-12-18T17:53:05+0700,elasticsearch,Q3_fulltext_p50_ms,13.71,
+2026-12-18T17:53:05+0700,elasticsearch,Q3_fulltext_p95_ms,28.9,
+2026-12-18T17:53:05+0700,cassandra,Q3_fulltext_scan_p50_ms,5656.07,
+2026-12-18T17:53:05+0700,cassandra,Q3_fulltext_scan_p95_ms,5656.07,
+2026-12-18T17:53:05+0700,cassandra,Q4_agg_p50_ms,690.61,
+2026-12-18T17:53:05+0700,cassandra,Q4_agg_p95_ms,690.61,
+2026-12-18T17:53:05+0700,elasticsearch,Q4_agg_p50_ms,343.46,
+2026-12-18T17:53:05+0700,elasticsearch,Q4_agg_p95_ms,343.46,

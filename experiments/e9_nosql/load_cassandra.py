@@ -20,6 +20,7 @@ def main() -> None:
     spark = (SparkSession.builder.appName("e9-load-cassandra")
              .config("spark.cassandra.connection.host", a.host)
              .config("spark.cassandra.output.consistency.level", "LOCAL_QUORUM")
+             .config("spark.cassandra.output.concurrent.writes", "4")   # như 08_export_cassandra
              .getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     clean = spark.read.parquet(a.hdfs + "/news/clean/articles")
