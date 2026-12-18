@@ -94,8 +94,10 @@ crawler vẫn ghi bình thường.
      chậm gần tỷ lệ với rf (71 → 107 → 167 s). Trên cụm thật mỗi node có đĩa riêng, nên chênh lệch nhỏ hơn.
 6. **Lựa chọn cho hệ thống: rf=2 trên 3 DataNode.**
    - Chịu được 1 node hỏng mà không gián đoạn đọc, và tự phục hồi về 2 bản sao trên 2 node còn lại.
-   - rf=3 tốn thêm 50% dung lượng nhưng không thêm khả năng chịu lỗi khi chỉ có 3 node: mất 1 node thì cũng
-     không đủ chỗ cho 3 bản sao.
+   - rf=3 chịu được 2 node hỏng cùng lúc, nhưng tốn thêm 50% dung lượng và ghi chậm hơn. Khi mất 1 node,
+     nó cũng không phục hồi được về 3 bản sao.
+   - Với cụm này, rủi ro thật là hỏng ổ D:, nơi cả 3 node cùng nằm. Nhân bản ở bất kỳ mức nào cũng không chống
+     được rủi ro đó; muốn chống phải sao lưu ra nơi khác. Vì vậy rf=2 là đủ.
 
 ## Bẫy khi đo
 
