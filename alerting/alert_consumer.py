@@ -14,6 +14,7 @@ import argparse
 import json
 import sys
 import os
+import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -54,6 +55,17 @@ def main() -> None:
     args = ap.parse_args()
 
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    while True:
+        try:
+            return consume(args)
+        except ValueError as e:                        # kafka-python trên Windows thỉnh thoảng lỗi lúc mới kết nối
+            if "Invalid file descriptor" not in str(e):
+                raise
+            print("[alert-bot] kết nối Kafka chưa xong, thử lại", flush=True)
+            time.sleep(1)
+
+
+def consume(args) -> None:
     consumer = KafkaConsumer(args.topic, bootstrap_servers=args.bootstrap, group_id=args.group,
                              enable_auto_commit=False,
                              auto_offset_reset="earliest" if args.from_beginning else "latest",
@@ -80,7 +92,10 @@ def main() -> None:
     except KeyboardInterrupt:
         pass
     finally:
-        consumer.close()
+        try:
+            consumer.close()
+        except ValueError:                             # cùng lỗi socket ở trên, kết nối đã hỏng nên bỏ qua
+            pass
 
 
 if __name__ == "__main__":

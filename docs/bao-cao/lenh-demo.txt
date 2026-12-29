@@ -1,0 +1,35 @@
+LỆNH DEMO (dán vào Git Bash, mở tại thư mục gốc của project)
+
+# MỖI CỬA SỔ GIT BASH MỚI: gõ 2 dòng này trước
+export MSYS_NO_PATHCONV=1
+DC="docker compose -f infra/docker-compose.yml"
+
+# CHUẨN BỊ (trước giờ báo cáo 15 phút, sau khi mở Docker Desktop)
+$DC up -d namenode datanode datanode2 datanode3 kafka flume
+$DC --profile serving up -d --wait elasticsearch
+$DC --profile serving --profile kibana up -d kibana
+
+# BƯỚC 1: Kafka, Flume và kho HDFS
+$DC exec -T kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group flume-hdfs
+$DC exec -T namenode hdfs dfs -du -h /news
+
+# BƯỚC 2: Kibana. Mở http://localhost:5601/app/dashboards#/view/dash-news rồi gõ vào ô tìm kiếm:
+#   tokens : nguyễn_văn_tuyết
+
+# BƯỚC 3: đường nhanh
+$DC --profile serving --profile kibana stop kibana elasticsearch
+$DC --profile serving up -d --wait cassandra1 cassandra2 cassandra-client
+$DC up -d spark-master spark-worker
+#   Cửa sổ 1:
+RUNS="wm2h_t30_z4" CASS=cassandra1,cassandra2 bash experiments/e8_speed_layer/run_e8.sh
+#   Cửa sổ 2 (cảnh báo đầu tiên hiện sau hơn 3 phút):
+.venv/Scripts/python alerting/alert_consumer.py --layers ""
+#   Đủ khoảng 10 dòng thì nhấn Ctrl+C ở cả hai cửa sổ
+
+# BƯỚC 4: Presto (bật xong chờ khoảng 40 giây)
+$DC --profile serving stop cassandra1 cassandra2 cassandra-client spark-worker spark-master
+$DC up -d hive-metastore presto
+bash scripts/presto.sh --execute "SELECT event_terms, max(zscore) z, sum(n_articles) n FROM hive.news.bursts WHERE published_month = '2026-12' AND event_size >= 2 GROUP BY 1 ORDER BY z DESC LIMIT 10"
+
+# SAU KHI DEMO: khôi phục file số đo mà bước 3 ghi đè
+git checkout experiments/e8_speed_layer/runs/wm2h_t30_z4.jsonl
